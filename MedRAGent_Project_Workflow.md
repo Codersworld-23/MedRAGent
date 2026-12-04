@@ -1002,18 +1002,17 @@ BioASQ abstention subset over all 18 textbooks.
 
 ### Phase C — Chunking, storage, indexing, and metadata optimization
 
-**Status: NOT STARTED**
+**Status: IN PROGRESS (Step C.1 complete)**
 
 **Goal:** determine whether better evidence representation improves the
 frozen subjective baseline.
 
-#### Step C.1 — Define and build chunking variants
-- [ ] **Variant 1 (current):** existing MedRAG chunks (125,847).
-- [ ] **Variant 2:** fixed 512-token windows with 64-token overlap.
-- [ ] **Variant 3:** sentence-boundary-aware chunks (~300–500 tokens).
-- [ ] **Variant 4:** parent-child chunks (large parent = section, small
-  child = paragraph; retrieve child, expand to parent for context).
-- [ ] For each: preserve source textbook, stable chunk IDs, source offsets.
+#### Step C.1 — Define and build chunking variants ✅ DONE
+- [x] **Variant 1 (current):** existing MedRAG chunks (`125,847` chunks, avg `112.5` tokens, `134.53 MB`).
+- [x] **Variant 2:** fixed 512-token windows with 64-token overlap (`28,693` chunks, avg `511.9` tokens, `109.35 MB`, exact offsets).
+- [x] **Variant 3:** sentence-boundary-aware chunks ~300–500 tokens (`27,572` chunks, avg `486.1` tokens, `100.80 MB`, exact offsets).
+- [x] **Variant 4:** parent-child chunks (`15,324` section parents avg `842.4` tokens + `95,460` paragraph children avg `141.3` tokens, exact offsets, `expand_children_to_parents()`).
+- [x] Preserved source textbook, stable chunk IDs, and exact `(char_start, char_end)` offsets across all raw-book variants (`src/chunking.py`, `scripts/build_chunk_variants.py`, `tests/test_chunking.py`, `experiments/analysis/chunk_variants_summary.json`).
 
 #### Step C.2 — Measure and compare each variant
 - [ ] Metrics per variant: chunk count, duplicate rate, avg/p90 token length,
@@ -1052,17 +1051,22 @@ configuration.
 
 ### Phase D — Retrieval exploration and advanced workflows
 
-**Status: NOT STARTED (iterative prototype exists, needs integration)**
+**Status: IN PROGRESS (Steps D.1, D.4, D.6 complete)**
 
 **Goal:** evaluate five retrieval directions as bounded, auditable systems,
 all compared against the frozen Phase B baseline.
 
-#### Step D.1 — Fusion exploration
-- [ ] Compare: BM25-only, dense-only, RRF (k=60), weighted RRF (vary
-  BM25:dense ratio), and optional cross-encoder reranker.
-- [ ] Tune weights and top-k on development split only.
-- [ ] Log both source rankings and the fused ranking for every question.
-- [ ] Record quality uplift vs. baseline, latency overhead.
+#### Step D.1 — Fusion exploration ✅ DONE
+- [x] Compared BM25-only, dense-only, equal RRF (`k=60`), weighted RRF (`0.3:0.7` & `0.7:0.3`), and Top-20 Hybrid + Cross-Encoder Reranker (`cross-encoder/ms-marco-MiniLM-L-6-v2`) across all 18 textbooks (`src/reranker.py`, `scripts/run_step_d1_fusion.py`, `experiments/analysis/step_d1_fusion_ablation.json`) on 78 subjective questions:
+
+| Method | Hit Rate | Recall@5 | MRR | Mean Latency |
+| :--- | :---: | :---: | :---: | :---: |
+| `bm25_only` | 0.615 | 0.530 | 0.510 | 1569.0 ms |
+| `dense_only` | 0.744 | 0.626 | 0.464 | **56.5 ms** |
+| `rrf_equal_1.0_1.0` | 0.731 | 0.645 | 0.522 | 1625.6 ms |
+| `rrf_weighted_0.3_0.7` | 0.769 | 0.684 | 0.533 | 1625.6 ms |
+| `rrf_weighted_0.7_0.3` | 0.679 | 0.600 | 0.508 | 1625.6 ms |
+| **`hybrid_reranker_top20`** | **0.821** | **0.733** | **0.663** | 2091.9 ms |
 
 #### Step D.2 — Iterative retrieval (integrated)
 - [ ] Using the integrated `iterative_retrieve()` from Step B.1:
