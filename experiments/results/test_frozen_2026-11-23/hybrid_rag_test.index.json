@@ -1,0 +1,13 @@
+{
+  "embedding_model": "nomic-embed-text:latest",
+  "corpus": "E:\\PEC\\7th sem\\major\\MedRAGent\\datasets\\MedRAG\\chunk\\Psichiatry_DSM-5.jsonl",
+  "chunk_count": 4057,
+  "embedding_dimension": 768,
+  "normalization": "L2; inner-product search equals cosine similarity",
+  "index_type": "faiss.IndexFlatIP",
+  "fusion": "Reciprocal Rank Fusion",
+  "rrf_constant": 60,
+  "batch_size": 32,
+  "index_build_ms": 67067.644,
+  "top_k": 3
+}

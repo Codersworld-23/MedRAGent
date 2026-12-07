@@ -1,0 +1,210 @@
+{
+  "benchmark": "textbook_subjective_benchmark_v1.jsonl",
+  "sha256": "84c7d4037b1ae02c5c81a5946d27ad02da7d0f88e42a380306c9c3c25fa56afb",
+  "split_seed": 42,
+  "test_fraction": 0.2,
+  "stratification": "textbook; abstention controls as separate stratum",
+  "development_file": "textbook_subjective_benchmark_v1_dev.jsonl",
+  "development_count": 400,
+  "test_file": "textbook_subjective_benchmark_v1_test.jsonl",
+  "test_count": 100,
+  "test_question_ids": [
+    "abstention_bioasq13b_summary_52f4f2082059c6d71c00001d",
+    "abstention_bioasq13b_summary_5312f0f0e3eabad02100000d",
+    "abstention_bioasq13b_summary_56c036afef6e394741000019",
+    "abstention_bioasq13b_summary_5713506d1174fb1755000003",
+    "abstention_bioasq13b_summary_587d36ab859bf79568000001",
+    "abstention_bioasq13b_summary_58a2ccec60087bc10a000003",
+    "abstention_bioasq13b_summary_58a3196360087bc10a00000b",
+    "abstention_bioasq13b_summary_5d35ef8a7bc3fee31f000002",
+    "abstention_bioasq13b_summary_5e51de866d0a27794100003f",
+    "abstention_bioasq13b_summary_63f02ec1f36125a426000017",
+    "textbook_Anatomy_Gray_65eaadc9",
+    "textbook_Anatomy_Gray_718b2331",
+    "textbook_Anatomy_Gray_9116a770",
+    "textbook_Anatomy_Gray_b5896212",
+    "textbook_Anatomy_Gray_c2070b0b",
+    "textbook_Biochemistry_Lippincott_114bc2c6",
+    "textbook_Biochemistry_Lippincott_15fad1b4",
+    "textbook_Biochemistry_Lippincott_236a43a7",
+    "textbook_Biochemistry_Lippincott_3806ecbe",
+    "textbook_Biochemistry_Lippincott_98b7792c",
+    "textbook_Cell_Biology_Alberts_0c58e084",
+    "textbook_Cell_Biology_Alberts_2254afb8",
+    "textbook_Cell_Biology_Alberts_3ce00828",
+    "textbook_Cell_Biology_Alberts_461140c6",
+    "textbook_Cell_Biology_Alberts_86fae8c8",
+    "textbook_First_Aid_Step1_06d3c0e1",
+    "textbook_First_Aid_Step1_813833b8",
+    "textbook_First_Aid_Step1_8b604d69",
+    "textbook_First_Aid_Step1_a06240d3",
+    "textbook_First_Aid_Step1_b44c6a6c",
+    "textbook_First_Aid_Step2_0accc8e0",
+    "textbook_First_Aid_Step2_1fb1e580",
+    "textbook_First_Aid_Step2_4e29c503",
+    "textbook_First_Aid_Step2_82c45a5d",
+    "textbook_First_Aid_Step2_a0f40334",
+    "textbook_Gynecology_Novak_02a7e9b1",
+    "textbook_Gynecology_Novak_314d572e",
+    "textbook_Gynecology_Novak_959ae393",
+    "textbook_Gynecology_Novak_cea2bce4",
+    "textbook_Gynecology_Novak_cf9407de",
+    "textbook_Histology_Ross_356b9ea4",
+    "textbook_Histology_Ross_35b723d8",
+    "textbook_Histology_Ross_66189c9b",
+    "textbook_Histology_Ross_a15f766b",
+    "textbook_Histology_Ross_e4ddfdb3",
+    "textbook_Immunology_Janeway_0068098f",
+    "textbook_Immunology_Janeway_12ff8146",
+    "textbook_Immunology_Janeway_22a90d91",
+    "textbook_Immunology_Janeway_44579f52",
+    "textbook_Immunology_Janeway_bd957304",
+    "textbook_InternalMed_Harrison_54c26ffe",
+    "textbook_InternalMed_Harrison_5647993f",
+    "textbook_InternalMed_Harrison_da19cf17",
+    "textbook_InternalMed_Harrison_ea2d741f",
+    "textbook_InternalMed_Harrison_f39cc657",
+    "textbook_Neurology_Adams_180f46d8",
+    "textbook_Neurology_Adams_6c2d7272",
+    "textbook_Neurology_Adams_7ef864cb",
+    "textbook_Neurology_Adams_7f0ba257",
+    "textbook_Neurology_Adams_a97c8b0d",
+    "textbook_Obstentrics_Williams_012ac817",
+    "textbook_Obstentrics_Williams_19c59b6b",
+    "textbook_Obstentrics_Williams_23c3aa48",
+    "textbook_Obstentrics_Williams_7204c910",
+    "textbook_Obstentrics_Williams_aec33c4a",
+    "textbook_Pathology_Robbins_083b61f5",
+    "textbook_Pathology_Robbins_1e62c325",
+    "textbook_Pathology_Robbins_23f181fd",
+    "textbook_Pathology_Robbins_2577c095",
+    "textbook_Pathology_Robbins_d29aa36d",
+    "textbook_Pathoma_Husain_33e3885e",
+    "textbook_Pathoma_Husain_3e5afb67",
+    "textbook_Pathoma_Husain_6093abf3",
+    "textbook_Pathoma_Husain_910f12f8",
+    "textbook_Pathoma_Husain_ae40809d",
+    "textbook_Pediatrics_Nelson_42ae8560",
+    "textbook_Pediatrics_Nelson_464e2352",
+    "textbook_Pediatrics_Nelson_5a86afcb",
+    "textbook_Pediatrics_Nelson_a045a735",
+    "textbook_Pediatrics_Nelson_f86e6a2d",
+    "textbook_Pharmacology_Katzung_4f944771",
+    "textbook_Pharmacology_Katzung_7dc2030c",
+    "textbook_Pharmacology_Katzung_90faaa21",
+    "textbook_Pharmacology_Katzung_b986ce56",
+    "textbook_Pharmacology_Katzung_c02bc23a",
+    "textbook_Physiology_Levy_3bb3c043",
+    "textbook_Physiology_Levy_6a9c1db7",
+    "textbook_Physiology_Levy_777b1535",
+    "textbook_Physiology_Levy_c3e82fd9",
+    "textbook_Physiology_Levy_e96d3594",
+    "textbook_Psichiatry_DSM-5_05454774",
+    "textbook_Psichiatry_DSM-5_296c0c56",
+    "textbook_Psichiatry_DSM-5_60c4a463",
+    "textbook_Psichiatry_DSM-5_653819ef",
+    "textbook_Psichiatry_DSM-5_b1ce5015",
+    "textbook_Surgery_Schwartz_0121d2b2",
+    "textbook_Surgery_Schwartz_06ccf712",
+    "textbook_Surgery_Schwartz_b6e81717",
+    "textbook_Surgery_Schwartz_b9c53d32",
+    "textbook_Surgery_Schwartz_d76d6b62"
+  ],
+  "counts_by_stratum": {
+    "Anatomy_Gray": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Biochemistry_Lippincott": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Cell_Biology_Alberts": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "First_Aid_Step1": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "First_Aid_Step2": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Gynecology_Novak": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Histology_Ross": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Immunology_Janeway": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "InternalMed_Harrison": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Neurology_Adams": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Obstentrics_Williams": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Pathology_Robbins": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Pathoma_Husain": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Pediatrics_Nelson": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Pharmacology_Katzung": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Physiology_Levy": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Psichiatry_DSM-5": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "Surgery_Schwartz": {
+      "total": 25,
+      "test": 5,
+      "development": 20
+    },
+    "abstention_controls": {
+      "total": 50,
+      "test": 10,
+      "development": 40
+    }
+  }
+}

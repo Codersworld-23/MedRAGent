@@ -1,0 +1,67 @@
+{
+  "baseline": "experiments\\results\\test_frozen_2026-11-23\\llm_only_test.jsonl",
+  "comparison_method": "exact McNemar for paired discordant correctness",
+  "multiple_comparison_correction": "Holm-Bonferroni",
+  "bootstrap": {
+    "method": "paired, 10000 samples, seed 42"
+  },
+  "comparisons": {
+    "bm25_rag_test": {
+      "total_questions": 1273,
+      "both_correct": 505,
+      "rag_only": 108,
+      "llm_only": 76,
+      "both_wrong": 584,
+      "discordant": 184,
+      "odds_ratio": 1.4210526315789473,
+      "exact_mcnemar_p": 0.02203513596599088,
+      "accuracy_difference": 0.025137470542026696,
+      "bootstrap_95_ci": [
+        0.004713275726629995,
+        0.0463472113118617
+      ],
+      "bootstrap_samples": 10000,
+      "seed": 42,
+      "effect_size_g1_odds": 1.4210526315789473,
+      "holm_bonferroni_p": 0.04407027193198176
+    },
+    "dense_rag_test": {
+      "total_questions": 1273,
+      "both_correct": 502,
+      "rag_only": 108,
+      "llm_only": 79,
+      "both_wrong": 584,
+      "discordant": 187,
+      "odds_ratio": 1.3670886075949367,
+      "exact_mcnemar_p": 0.040316152603177634,
+      "accuracy_difference": 0.02278083267871167,
+      "bootstrap_95_ci": [
+        0.00235663786331497,
+        0.04477611940298504
+      ],
+      "bootstrap_samples": 10000,
+      "seed": 42,
+      "effect_size_g1_odds": 1.3670886075949367,
+      "holm_bonferroni_p": 0.04407027193198176
+    },
+    "hybrid_rag_test": {
+      "total_questions": 1273,
+      "both_correct": 507,
+      "rag_only": 112,
+      "llm_only": 74,
+      "both_wrong": 580,
+      "discordant": 186,
+      "odds_ratio": 1.5135135135135136,
+      "exact_mcnemar_p": 0.006512203250161631,
+      "accuracy_difference": 0.02985074626865669,
+      "bootstrap_95_ci": [
+        0.008641005498821686,
+        0.05106048703849175
+      ],
+      "bootstrap_samples": 10000,
+      "seed": 42,
+      "effect_size_g1_odds": 1.5135135135135136,
+      "holm_bonferroni_p": 0.019536609750484893
+    }
+  }
+}

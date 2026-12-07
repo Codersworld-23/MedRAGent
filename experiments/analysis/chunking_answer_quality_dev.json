@@ -1,0 +1,13 @@
+{
+  "paired_questions": 100,
+  "baseline_mean_reference_token_f1": 0.3021,
+  "candidate_mean_reference_token_f1": 0.2183,
+  "mean_difference_baseline_minus_candidate": 0.0838,
+  "paired_bootstrap_95ci": [
+    0.0426,
+    0.1278
+  ],
+  "bootstrap_samples": 10000,
+  "seed": 42,
+  "metric_note": "Lexical overlap only; not a validated answer-correctness or clinical-quality measure."
+}

@@ -1,0 +1,67 @@
+{
+  "question": "What are the major classes of antihypertensive drugs and how do they work?",
+  "allowed_textbooks": [
+    "InternalMed_Harrison",
+    "Pharmacology_Katzung"
+  ],
+  "full_corpus_chunks": 125847,
+  "filtered_corpus_chunks": 39984,
+  "full_bm25_build_seconds": 12.185,
+  "filtered_bm25_build_seconds": 3.542,
+  "unfiltered_top5": [
+    {
+      "chunk_id": "Physiology_Levy_12",
+      "textbook": "Physiology_Levy",
+      "score": 45.96396939931208
+    },
+    {
+      "chunk_id": "Physiology_Levy_3163",
+      "textbook": "Physiology_Levy",
+      "score": 44.821088750504295
+    },
+    {
+      "chunk_id": "Physiology_Levy_863",
+      "textbook": "Physiology_Levy",
+      "score": 44.36058194591071
+    },
+    {
+      "chunk_id": "Physiology_Levy_204",
+      "textbook": "Physiology_Levy",
+      "score": 43.78598558191102
+    },
+    {
+      "chunk_id": "Physiology_Levy_2855",
+      "textbook": "Physiology_Levy",
+      "score": 43.77054168922601
+    }
+  ],
+  "filtered_top5": [
+    {
+      "chunk_id": "Pharmacology_Katzung_1041",
+      "textbook": "Pharmacology_Katzung",
+      "score": 33.16974487203653
+    },
+    {
+      "chunk_id": "InternalMed_Harrison_9691",
+      "textbook": "InternalMed_Harrison",
+      "score": 32.99278950320598
+    },
+    {
+      "chunk_id": "InternalMed_Harrison_655",
+      "textbook": "InternalMed_Harrison",
+      "score": 32.687389931885996
+    },
+    {
+      "chunk_id": "InternalMed_Harrison_19596",
+      "textbook": "InternalMed_Harrison",
+      "score": 32.567734985963945
+    },
+    {
+      "chunk_id": "InternalMed_Harrison_1270",
+      "textbook": "InternalMed_Harrison",
+      "score": 32.550232303839465
+    }
+  ],
+  "filter_respected": true,
+  "note": "This verifies routing by known textbook metadata, not medical answer quality."
+}

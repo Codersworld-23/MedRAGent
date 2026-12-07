@@ -42,18 +42,18 @@ tempCodeRunnerFile.py
 # DATASETS
 # ============================================================
 
-# Medical QA datasets
-/datasets/
+/datasets/*
+/datasets/chunk_variants/
+!/datasets/subjective/
 
+# ============================================================
 # Local / downloaded data
+# ============================================================
+
 data/
 data/raw/
 data/processed/
 data/external/
-
-# ============================================================
-# RESEARCH PAPERS
-# ============================================================
 
 
 # ============================================================
@@ -92,30 +92,46 @@ chroma.sqlite3
 *.ckpt
 *.safetensors
 
+
 # HuggingFace cache
 .huggingface/
 .cache/huggingface/
 
+
 # Sentence Transformers cache
 .cache/
+
 
 # ============================================================
 # EXPERIMENT OUTPUTS
 # ============================================================
 
 # Generated experiment results
-/experiments/results/
+/experiments/results/*
+!/experiments/results/test_frozen_2026-11-23/
+!/experiments/results/subjective_baseline/
+
 
 # Generated analysis
-/experiments/analysis/
+/experiments/analysis/*
+!/experiments/analysis/baseline_freeze_dev.json
+!/experiments/analysis/baseline_paired_statistics.json
+!/experiments/analysis/chunking_ablation.json
+!/experiments/analysis/chunking_answer_quality_dev.json
+!/experiments/analysis/chunking_selected_test.json
+!/experiments/analysis/chunk_variants_summary.json
+!/experiments/analysis/storage_backend_ablation.json
+!/experiments/analysis/textbook_filter_demo.json
+
 
 # Experiment logs
 *.log
 logs/
 
+
 # Generated predictions
 predictions/
-*.jsonl
+
 
 # CSV files generated during experiments
 # Uncomment if you don't want ANY generated CSVs tracked
@@ -201,12 +217,3 @@ config.local.yml
 .dmypy.json
 .pyre/
 .pytype/
-
-
-## some documentations
-*.md
-!README.md
-!MedRAGent_Project_Workflow.md
-descr.docx
-
-datasets.zip

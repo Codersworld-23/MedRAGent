@@ -1,0 +1,59 @@
+{
+  "evaluation": "BM25 source-textbook routing on frozen development questions",
+  "question_count": 200,
+  "top_k": 5,
+  "exact_passage_recall_available_for_alternate_boundaries": false,
+  "note": "Gold IDs identify original chunks; alternate chunk boundaries are compared at textbook-source level only.",
+  "variants": {
+    "medrag_existing": {
+      "chunk_count": 125847,
+      "bm25_build_seconds": 11.039,
+      "persisted_index_mb": 226.65,
+      "source_textbook_hit_at_k": 0.78,
+      "source_textbook_recall_at_k": 0.78,
+      "source_textbook_mrr_at_k": 0.6871,
+      "query_latency_ms_p50": 1821.097,
+      "query_latency_ms_p95": 3267.805
+    },
+    "fixed_512_64": {
+      "chunk_count": 28693,
+      "bm25_build_seconds": 11.312,
+      "persisted_index_mb": 192.66,
+      "source_textbook_hit_at_k": 0.805,
+      "source_textbook_recall_at_k": 0.805,
+      "source_textbook_mrr_at_k": 0.6933,
+      "query_latency_ms_p50": 495.39,
+      "query_latency_ms_p95": 908.385
+    },
+    "sentence_300_500": {
+      "chunk_count": 27572,
+      "bm25_build_seconds": 10.404,
+      "persisted_index_mb": 177.09,
+      "source_textbook_hit_at_k": 0.825,
+      "source_textbook_recall_at_k": 0.825,
+      "source_textbook_mrr_at_k": 0.7022,
+      "query_latency_ms_p50": 477.991,
+      "query_latency_ms_p95": 873.726
+    },
+    "parent_900": {
+      "chunk_count": 15324,
+      "bm25_build_seconds": 9.872,
+      "persisted_index_mb": 160.69,
+      "source_textbook_hit_at_k": 0.81,
+      "source_textbook_recall_at_k": 0.81,
+      "source_textbook_mrr_at_k": 0.6982,
+      "query_latency_ms_p50": 277.612,
+      "query_latency_ms_p95": 522.501
+    },
+    "child_180": {
+      "chunk_count": 95460,
+      "bm25_build_seconds": 11.297,
+      "persisted_index_mb": 212.19,
+      "source_textbook_hit_at_k": 0.81,
+      "source_textbook_recall_at_k": 0.81,
+      "source_textbook_mrr_at_k": 0.7059,
+      "query_latency_ms_p50": 1455.412,
+      "query_latency_ms_p95": 2584.504
+    }
+  }
+}

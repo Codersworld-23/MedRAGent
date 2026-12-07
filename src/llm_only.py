@@ -42,10 +42,15 @@ class OllamaClient:
         self.endpoint = base_url.rstrip("/") + "/api/generate"
         self.temperature = temperature
         self.timeout_seconds = timeout_seconds
+        self.last_usage: dict[str, int | None] = {
+            "prompt_tokens": None,
+            "completion_tokens": None,
+        }
 
     def generate(
         self, prompt: str, response_format: dict[str, Any] | str | None = None
     ) -> str:
+        self.last_usage = {"prompt_tokens": None, "completion_tokens": None}
         payload = {
             "model": self.model,
             "prompt": prompt,
@@ -76,6 +81,10 @@ class OllamaClient:
         generated = body.get("response")
         if not isinstance(generated, str):
             raise RuntimeError("Ollama response did not contain a text 'response' field")
+        self.last_usage = {
+            "prompt_tokens": body.get("prompt_eval_count"),
+            "completion_tokens": body.get("eval_count"),
+        }
         return generated
 
 

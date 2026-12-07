@@ -1,0 +1,77 @@
+{
+  "question_count": 100,
+  "judge_model": "llama3.2:latest",
+  "model_assisted_only": true,
+  "systems": {
+    "llm_only": {
+      "correctness": 1.93,
+      "completeness": 1.52,
+      "faithfulness": null,
+      "citation_support": null,
+      "correct_abstention_rate": 0,
+      "unsupported_claim_rate": 0.81
+    },
+    "bm25": {
+      "correctness": 4.47,
+      "completeness": 4.46,
+      "faithfulness": 4.742,
+      "citation_support": 4.448,
+      "correct_abstention_rate": 0,
+      "unsupported_claim_rate": 0.01
+    },
+    "dense": {
+      "correctness": 3.96,
+      "completeness": 3.96,
+      "faithfulness": 4.312,
+      "citation_support": 4.196,
+      "correct_abstention_rate": 0.1,
+      "unsupported_claim_rate": 0.18
+    },
+    "hybrid": {
+      "correctness": 4.04,
+      "completeness": 4.04,
+      "faithfulness": 4.333,
+      "citation_support": 4.172,
+      "correct_abstention_rate": 0,
+      "unsupported_claim_rate": 0.17
+    }
+  },
+  "paired_bootstrap": {
+    "bm25_minus_llm_only_correctness": {
+      "mean_difference": 2.54,
+      "ci95": [
+        2.37,
+        2.71
+      ],
+      "paired_questions": 100,
+      "bootstrap_p_two_sided": 0.0002,
+      "holm_adjusted_p": 0.0006
+    },
+    "dense_minus_llm_only_correctness": {
+      "mean_difference": 2.03,
+      "ci95": [
+        1.74,
+        2.31
+      ],
+      "paired_questions": 100,
+      "bootstrap_p_two_sided": 0.0002,
+      "holm_adjusted_p": 0.0006
+    },
+    "hybrid_minus_llm_only_correctness": {
+      "mean_difference": 2.11,
+      "ci95": [
+        1.83,
+        2.39
+      ],
+      "paired_questions": 100,
+      "bootstrap_p_two_sided": 0.0002,
+      "holm_adjusted_p": 0.0006
+    }
+  },
+  "limitations": [
+    "Same local model family generated and judged the answers.",
+    "Scores are not clinician review or clinical validation.",
+    "Reference answers may not exhaustively cover acceptable responses."
+  ],
+  "paired_bootstrap_note": "Paired bootstrap on model-judge 1\u20135 correctness scores; two-sided bootstrap tail estimate with Holm adjustment across three RAG-vs-LLM-only comparisons. These are model-assisted exploratory statistics, not clinical validation."
+}

@@ -1,7 +1,7 @@
 """
 Step B.2: Build and persist the full 18-textbook dense FAISS index.
 
-Uses SentenceTransformers ('all-MiniLM-L6-v2', 384-dim) across all 125,847 chunks.
+Uses either local Ollama embeddings or SentenceTransformers across all chunks.
 Saves:
 - indexes/full_textbooks_dense/dense_full_textbooks.faiss
 - indexes/full_textbooks_dense/dense_index_metadata.json
@@ -18,15 +18,13 @@ from pathlib import Path
 
 import faiss
 import numpy as np
-import torch
-from sentence_transformers import SentenceTransformer
-from tqdm import tqdm
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.data import load_full_textbook_chunks
+from src.embeddings import OllamaEmbeddingClient
 
 
 def main() -> int:
@@ -34,7 +32,7 @@ def main() -> int:
     parser.add_argument(
         "--chunk-dir",
         type=Path,
-        default=Path(r"C:\Users\kiran\OneDrive\Desktop\sem7\major\datasets\MedRag\chunk"),
+        default=PROJECT_ROOT / "datasets" / "MedRAG" / "chunk",
         help="Path to 18 textbook jsonl chunks directory",
     )
     parser.add_argument(
@@ -46,9 +44,11 @@ def main() -> int:
     parser.add_argument(
         "--model-name",
         type=str,
-        default="all-MiniLM-L6-v2",
-        help="SentenceTransformer model name",
+        default="nomic-embed-text:latest",
+        help="Embedding model name (Ollama model or SentenceTransformer model)",
     )
+    parser.add_argument("--backend", choices=["ollama", "sentence-transformers"], default="ollama")
+    parser.add_argument("--base-url", default="http://127.0.0.1:11434")
     parser.add_argument(
         "--batch-size",
         type=int,
@@ -61,13 +61,10 @@ def main() -> int:
     faiss_path = args.output_dir / "dense_full_textbooks.faiss"
     metadata_path = args.output_dir / "dense_index_metadata.json"
 
-    # CPU threading configuration
-    cpu_cores = os.cpu_count() or 8
-    torch.set_num_threads(cpu_cores)
     print("=" * 80)
     print("BUILDING FULL 18-TEXTBOOK DENSE VECTOR INDEX (FAISS)")
+    print(f"Backend: {args.backend}")
     print(f"Embedding Model: {args.model_name}")
-    print(f"CPU Cores: {cpu_cores} threads")
     print(f"Batch Size: {args.batch_size}")
     print(f"Chunk Directory: {args.chunk_dir}")
     print(f"Output Directory: {args.output_dir}")
@@ -81,33 +78,55 @@ def main() -> int:
     load_time = time.perf_counter() - start_load
     print(f"Loaded {total_chunks:,} chunks across 18 textbooks in {load_time:.2f}s.")
 
-    # 2. Initialize Model
-    print(f"Initializing SentenceTransformer('{args.model_name}')...")
-    model = SentenceTransformer(args.model_name, device="cpu")
-    dim = model.get_sentence_embedding_dimension()
-    print(f"Embedding dimension: {dim}")
+    # 2. Initialize local embedding backend.
+    model = None
+    if args.backend == "ollama":
+        embedding_client = OllamaEmbeddingClient(args.model_name, args.base_url, 300)
+    else:
+        try:
+            import torch
+            from sentence_transformers import SentenceTransformer
+        except ImportError as exc:
+            raise RuntimeError("Install torch and sentence-transformers for this backend") from exc
+        torch.set_num_threads(os.cpu_count() or 8)
+        model = SentenceTransformer(args.model_name, device="cpu")
+        embedding_dimension = model.get_sentence_embedding_dimension()
+        print(f"Embedding dimension: {embedding_dimension}")
 
-    # 3. Batch Embed Chunks
+    # 3. Batch embed in a bounded-size matrix.
     print(f"Encoding {total_chunks:,} chunks with batch size {args.batch_size}...")
     start_embed = time.perf_counter()
-    texts = [chunk.text for chunk in chunks]
-
-    embeddings = model.encode(
-        texts,
-        batch_size=args.batch_size,
-        show_progress_bar=True,
-        convert_to_numpy=True,
-        normalize_embeddings=False,
-    )
+    matrix = None
+    for start in range(0, total_chunks, args.batch_size):
+        batch_texts = [chunk.text for chunk in chunks[start : start + args.batch_size]]
+        if model is None:
+            batch_embeddings = np.asarray(embedding_client.embed(batch_texts), dtype=np.float32)
+        else:
+            batch_embeddings = np.asarray(
+                model.encode(batch_texts, convert_to_numpy=True, normalize_embeddings=False),
+                dtype=np.float32,
+            )
+        if batch_embeddings.ndim != 2 or batch_embeddings.shape[0] != len(batch_texts):
+            raise RuntimeError(f"Invalid embedding batch at corpus row {start}")
+        if matrix is None:
+            matrix = np.empty((total_chunks, batch_embeddings.shape[1]), dtype=np.float32)
+            print(f"Embedding dimension: {batch_embeddings.shape[1]}")
+        if batch_embeddings.shape[1] != matrix.shape[1]:
+            raise RuntimeError(f"Embedding dimension changed at corpus row {start}")
+        matrix[start : start + len(batch_texts)] = batch_embeddings
+        completed = start + len(batch_texts)
+        if completed % max(args.batch_size * 100, 1000) < args.batch_size or completed == total_chunks:
+            elapsed = time.perf_counter() - start_embed
+            print(f"Embedded {completed:,}/{total_chunks:,} chunks ({completed / elapsed:.1f} chunks/s)", flush=True)
     embed_time = time.perf_counter() - start_embed
     print(f"Successfully generated embeddings in {embed_time:.2f}s ({total_chunks / embed_time:.1f} chunks/sec).")
 
     # 4. Normalize and Build FAISS IndexFlatIP
     print("Normalizing vectors (L2) and adding to FAISS IndexFlatIP...")
     start_index = time.perf_counter()
-    matrix = np.asarray(embeddings, dtype=np.float32)
     faiss.normalize_L2(matrix)
 
+    dim = matrix.shape[1]
     index = faiss.IndexFlatIP(dim)
     index.add(matrix)
     index_time = time.perf_counter() - start_index
@@ -131,6 +150,7 @@ def main() -> int:
     ]
     metadata = {
         "model_name": args.model_name,
+        "backend": args.backend,
         "embedding_dimension": dim,
         "total_chunks": total_chunks,
         "faiss_index_path": str(faiss_path),
@@ -147,8 +167,10 @@ def main() -> int:
     # 7. Verification: Test Known Query
     print("\n--- Verifying Index Integrity with Test Query ---")
     test_query = "What are the diagnostic criteria for major depressive disorder?"
-    q_vec = model.encode([test_query], convert_to_numpy=True, normalize_embeddings=False)
-    q_vec = np.asarray(q_vec, dtype=np.float32)
+    if model is None:
+        q_vec = np.asarray(embedding_client.embed([test_query]), dtype=np.float32)
+    else:
+        q_vec = np.asarray(model.encode([test_query], convert_to_numpy=True, normalize_embeddings=False), dtype=np.float32)
     faiss.normalize_L2(q_vec)
     scores, indices = index.search(q_vec, 3)
 

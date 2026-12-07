@@ -1,0 +1,24 @@
+{
+  "configuration_version": "chunking_medrag_existing_bm25_v1",
+  "selected_on": "textbook_subjective_benchmark_v1_dev.jsonl",
+  "selection_questions": 100,
+  "retriever": "BM25",
+  "chunk_variant": "medrag_existing",
+  "chunk_artifact": "datasets/MedRAG/chunk/",
+  "persisted_index": "indexes/full_textbooks/bm25_full_textbooks.pkl",
+  "top_k": 5,
+  "selection_basis": {
+    "mean_reference_token_f1": 0.3021,
+    "sentence_300_500_mean_reference_token_f1": 0.2183,
+    "paired_difference_existing_minus_sentence": 0.0838,
+    "paired_bootstrap_95ci": [0.0426, 0.1278],
+    "existing_source_textbook_hit_at_5": 0.78,
+    "sentence_source_textbook_hit_at_5": 0.825
+  },
+  "test_evaluation": "The frozen 100-question Phase B test baseline uses this existing chunk configuration.",
+  "limitations": [
+    "Reference token F1 is lexical overlap only, not validated answer correctness.",
+    "Alternate chunk variants were compared using source-textbook routing rather than exact passage recall.",
+    "No clinical-quality or universally optimal chunking claim is made."
+  ]
+}

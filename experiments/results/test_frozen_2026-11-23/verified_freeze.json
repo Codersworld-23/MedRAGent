@@ -1,0 +1,50 @@
+{
+  "freeze_status": "test_config_frozen",
+  "split": "test",
+  "question_count": 1273,
+  "question_file": "E:\\PEC\\7th sem\\major\\MedRAGent\\datasets\\MedQA\\questions\\US\\test.jsonl",
+  "question_sha256": "cfa75cbcc53c29b023752b0a395ff49d8202121041392735ae44771a5ec734a3",
+  "corpus_file": "E:\\PEC\\7th sem\\major\\MedRAGent\\datasets\\MedRAG\\chunk\\Psichiatry_DSM-5.jsonl",
+  "corpus_sha256": "3a7b2232b2dbb642c06fdf8ea8926c8a69aeb05f76b43b7e71d79081b29f7171",
+  "corpus_chunk_count": 4057,
+  "scope_annotation_file": "E:\\PEC\\7th sem\\major\\MedRAGent\\experiments\\annotations\\medqa_scope_dev.jsonl",
+  "scope_annotation_sha256": "78d8b765041438d0c051028b646ae6682ade813d1eb34d1f76a9b66dc08b4052",
+  "manual_annotation_file": null,
+  "manual_annotation_sha256": null,
+  "generator_model": "llama3.2:latest",
+  "embedding_model": "nomic-embed-text:latest",
+  "temperature": 0.0,
+  "top_k": 3,
+  "rrf_constant": 60,
+  "prompt_version": "baseline_v1",
+  "output_checks": [
+    {
+      "path": "experiments\\results\\test_frozen_2026-11-23\\llm_only_test.jsonl",
+      "rows": 1273,
+      "ordered_ids_match": true,
+      "missing_count": 0,
+      "unexpected_count": 0
+    },
+    {
+      "path": "experiments\\results\\test_frozen_2026-11-23\\bm25_rag_test.jsonl",
+      "rows": 1273,
+      "ordered_ids_match": true,
+      "missing_count": 0,
+      "unexpected_count": 0
+    },
+    {
+      "path": "experiments\\results\\test_frozen_2026-11-23\\dense_rag_test.jsonl",
+      "rows": 1273,
+      "ordered_ids_match": true,
+      "missing_count": 0,
+      "unexpected_count": 0
+    },
+    {
+      "path": "experiments\\results\\test_frozen_2026-11-23\\hybrid_rag_test.jsonl",
+      "rows": 1273,
+      "ordered_ids_match": true,
+      "missing_count": 0,
+      "unexpected_count": 0
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+    "question_count":  50,
+    "storage":  {
+                    "bm25_persisted_mb":  214.66,
+                    "dense_faiss_mb":  368.69,
+                    "bm25_persisted_load_seconds":  2.942,
+                    "bm25_rebuild_seconds":  11.563,
+                    "dense_faiss_load_seconds":  0.185,
+                    "dense_model":  "nomic-embed-text:latest",
+                    "vector_count":  125847,
+                    "vector_dimension":  768,
+                    "combined_bm25_faiss_peak_working_set_mb":  1455.8
+                },
+    "latency_ms":  {
+                       "bm25_persisted":  {
+                                              "p50":  2267.439,
+                                              "p95":  3637.58,
+                                              "mean":  2351.617
+                                          },
+                       "bm25_memory":  {
+                                           "p50":  1917.298,
+                                           "p95":  3034.95,
+                                           "mean":  2000.605
+                                       },
+                       "dense_faiss":  {
+                                           "p50":  78.504,
+                                           "p95":  177.614,
+                                           "mean":  150.325
+                                       },
+                       "rrf_fusion_only":  {
+                                               "p50":  0.038,
+                                               "p95":  0.073,
+                                               "mean":  0.147
+                                           }
+                   },
+    "note":  "rrf_fusion_only is merge cost and excludes BM25/dense retrieval; dense_faiss includes embedding API and FAISS search. BM25 persistence preserves the same in-memory index structure. ChromaDB is not installed in the project environment and was not benchmarked; concurrent throughput not measured."
+}

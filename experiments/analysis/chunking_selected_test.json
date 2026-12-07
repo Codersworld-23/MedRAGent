@@ -1,0 +1,19 @@
+{
+    "evaluation":  "BM25 source-textbook routing on frozen test questions",
+    "question_count":  90,
+    "top_k":  5,
+    "exact_passage_recall_available_for_alternate_boundaries":  false,
+    "note":  "Gold IDs identify original chunks; alternate chunk boundaries are compared at textbook-source level only.",
+    "variants":  {
+                     "sentence_300_500":  {
+                                              "chunk_count":  27572,
+                                              "bm25_build_seconds":  9.853,
+                                              "persisted_index_mb":  177.09,
+                                              "source_textbook_hit_at_k":  0.8222,
+                                              "source_textbook_recall_at_k":  0.8222,
+                                              "source_textbook_mrr_at_k":  0.7011,
+                                              "query_latency_ms_p50":  431.61,
+                                              "query_latency_ms_p95":  857.207
+                                          }
+                 }
+}

@@ -1,0 +1,113 @@
+{
+  "system_name": "hybrid_rag",
+  "result_rows": 1273,
+  "protocol": {
+    "answer_metric": "exact MedQA option-letter accuracy",
+    "failure_policy": "failures and abstentions count incorrect in accuracy_on_all_questions",
+    "citation_metric": "citation IDs must be non-empty and belong to retrieved_chunk_ids",
+    "retrieval_metric_policy": "Recall, Precision, MRR, and nDCG require gold evidence sidecar",
+    "grounding_metric_policy": "lexical overlap is diagnostic only; no factuality claim",
+    "k": 3
+  },
+  "overall": {
+    "questions": 1273,
+    "evaluated_answers": 1273,
+    "correct": 619,
+    "accuracy_on_all_questions": 0.486253,
+    "accuracy_95_ci": [
+      0.458879,
+      0.51371
+    ],
+    "accuracy_on_successful_answers": 0.486253,
+    "failures_or_abstentions": 0,
+    "failure_rate": 0.0,
+    "citation_valid_successes": 1273,
+    "citation_valid_rate_on_successes": 1.0,
+    "citation_coverage_on_all": 1.0,
+    "mean_latency_ms": 692.032,
+    "median_latency_ms": 655.503,
+    "mean_retrieved_chunks": 3,
+    "retrieval": {
+      "labeled_queries": 0,
+      "k": 3,
+      "recall_at_1": null,
+      "recall_at_3": null,
+      "precision_at_1": null,
+      "precision_at_3": null,
+      "mrr": null,
+      "ndcg_at_3": null
+    },
+    "unsupported": {
+      "count": 0,
+      "percentage": 0.0
+    }
+  },
+  "by_scope": {
+    "out_of_corpus": {
+      "questions": 1140,
+      "evaluated_answers": 1140,
+      "correct": 549,
+      "accuracy_on_all_questions": 0.481579,
+      "accuracy_95_ci": [
+        0.452684,
+        0.510598
+      ],
+      "accuracy_on_successful_answers": 0.481579,
+      "failures_or_abstentions": 0,
+      "failure_rate": 0.0,
+      "citation_valid_successes": 1140,
+      "citation_valid_rate_on_successes": 1.0,
+      "citation_coverage_on_all": 1.0,
+      "mean_latency_ms": 691.52,
+      "median_latency_ms": 656.767,
+      "mean_retrieved_chunks": 3,
+      "retrieval": {
+        "labeled_queries": 0,
+        "k": 3,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "precision_at_1": null,
+        "precision_at_3": null,
+        "mrr": null,
+        "ndcg_at_3": null
+      },
+      "unsupported": {
+        "count": 0,
+        "percentage": 0.0
+      }
+    },
+    "psychiatry_relevant": {
+      "questions": 133,
+      "evaluated_answers": 133,
+      "correct": 70,
+      "accuracy_on_all_questions": 0.526316,
+      "accuracy_95_ci": [
+        0.441914,
+        0.60924
+      ],
+      "accuracy_on_successful_answers": 0.526316,
+      "failures_or_abstentions": 0,
+      "failure_rate": 0.0,
+      "citation_valid_successes": 133,
+      "citation_valid_rate_on_successes": 1.0,
+      "citation_coverage_on_all": 1.0,
+      "mean_latency_ms": 696.42,
+      "median_latency_ms": 650.595,
+      "mean_retrieved_chunks": 3,
+      "retrieval": {
+        "labeled_queries": 0,
+        "k": 3,
+        "recall_at_1": null,
+        "recall_at_3": null,
+        "precision_at_1": null,
+        "precision_at_3": null,
+        "mrr": null,
+        "ndcg_at_3": null
+      },
+      "unsupported": {
+        "count": 0,
+        "percentage": 0.0
+      }
+    }
+  }
+}

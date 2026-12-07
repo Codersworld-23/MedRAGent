@@ -43,6 +43,8 @@ import random
 import re
 import sys
 import time
+from urllib.request import Request, urlopen
+from urllib.error import URLError
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Any, Optional
@@ -329,6 +331,37 @@ def _call_llm(
 ) -> dict:
     """Call an LLM via the iterative_retrival LLM client or fall back to
     a simple Gemini API call."""
+    # Native Ollama path keeps local benchmark generation usable without the
+    # optional OpenAI-compatible Python client.
+    if provider.partition(":")[0] == "ollama":
+        model = provider.partition(":")[2] or os.environ.get("OLLAMA_MODEL", "llama3.2:latest")
+        base_url = os.environ.get("OLLAMA_BASE_URL", "http://127.0.0.1:11434").rstrip("/")
+        payload = {
+            "model": model,
+            "messages": [
+                {"role": "system", "content": system},
+                {"role": "user", "content": user},
+            ],
+            "stream": False,
+            "format": "json",
+            "options": {"temperature": temperature},
+        }
+        request = Request(
+            base_url + "/api/chat",
+            data=json.dumps(payload).encode("utf-8"),
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        try:
+            with urlopen(request, timeout=300) as response:
+                body = json.loads(response.read().decode("utf-8"))
+        except (URLError, json.JSONDecodeError) as exc:
+            raise RuntimeError(f"Ollama generation failed: {exc}") from exc
+        content = body.get("message", {}).get("content")
+        if not isinstance(content, str) or not content.strip():
+            raise RuntimeError("Ollama returned an empty chat response")
+        return _extract_json(content)
+
     # Try using the project's medx_llm module
     try:
         iterative_dir = PROJECT_ROOT / "iterative_retrival"
@@ -518,6 +551,13 @@ def add_abstention_questions(
     return out
 
 
+def write_jsonl(path: Path, records: list[dict]) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", encoding="utf-8", newline="\n") as handle:
+        for record in records:
+            handle.write(json.dumps(record, ensure_ascii=False) + "\n")
+
+
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -589,6 +629,20 @@ def main() -> int:
     stats = defaultdict(lambda: {"generated": 0, "accepted": 0, "failed": 0,
                                   "low_score": 0, "duplicate": 0})
 
+    checkpoint_path = args.out.with_name(args.out.stem + ".partial.jsonl")
+    if checkpoint_path.exists():
+        with checkpoint_path.open("r", encoding="utf-8") as handle:
+            all_questions = [json.loads(line) for line in handle if line.strip()]
+        for item in all_questions:
+            if item.get("domain") != "out_of_corpus":
+                key = re.sub(r"\W+", " ", item["question"].lower()).strip()
+                seen_keys.add(key)
+                stats[item["textbook"]]["accepted"] += 1
+        print(
+            f"Resuming from {checkpoint_path}: {len(all_questions)} textbook questions already saved",
+            file=sys.stderr,
+        )
+
     for tb, chunks in all_chunks.items():
         if len(chunks) < 5:
             print(f"  Skipping {tb}: too few chunks ({len(chunks)})",
@@ -600,7 +654,10 @@ def main() -> int:
               file=sys.stderr)
 
         groups = sample_groups(chunks, gen_target, rng)
-        accepted = 0
+        accepted = stats[tb]["accepted"]
+        if accepted >= args.per_book:
+            print(f"  {tb}: already has {accepted} accepted questions; skipping", file=sys.stderr)
+            continue
 
         for gi, group in enumerate(groups):
             if accepted >= args.per_book:
@@ -627,6 +684,7 @@ def main() -> int:
             all_questions.append(result)
             accepted += 1
             stats[tb]["accepted"] += 1
+            write_jsonl(checkpoint_path, all_questions)
 
             if (gi + 1) % 5 == 0:
                 print(f"  [{tb}] {gi+1}/{len(groups)} attempts, "
@@ -646,9 +704,9 @@ def main() -> int:
 
     # Write output
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    with args.out.open("w", encoding="utf-8", newline="\n") as f:
-        for q in all_questions:
-            f.write(json.dumps(q, ensure_ascii=False) + "\n")
+    write_jsonl(args.out, all_questions)
+    if checkpoint_path.exists():
+        checkpoint_path.unlink()
 
     # Summary
     textbook_qs = [q for q in all_questions if q["domain"] != "out_of_corpus"]
