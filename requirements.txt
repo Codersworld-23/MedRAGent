@@ -1,5 +1,10 @@
-numpy
-rank-bm25
-faiss-cpu
-sentence-transformers
-pyyaml
+numpy==2.2.6
+rank-bm25==0.2.2
+faiss-cpu==1.14.3
+sentence-transformers==5.6.0
+pyyaml==6.0.3
+fastapi==0.141.1
+uvicorn==0.53.0
+pydantic==2.14.0
+datasets==4.6.1
+pytest==9.1.1
