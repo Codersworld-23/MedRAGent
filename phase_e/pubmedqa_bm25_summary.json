@@ -1,0 +1,22 @@
+{
+  "dataset": "qiaojin/PubMedQA (pqa_labeled)",
+  "mode": "bm25",
+  "rows": 100,
+  "top_k": 5,
+  "decision_accuracy": 0.37,
+  "decision_macro_f1": 0.2948,
+  "gold_distribution": {
+    "yes": 58,
+    "no": 26,
+    "maybe": 16
+  },
+  "pred_distribution": {
+    "maybe": 32,
+    "yes": 54,
+    "no": 14
+  },
+  "abstention_rate": 0.0,
+  "mean_citation_faithfulness": 0.9967,
+  "mean_long_answer_token_f1": 0.1617,
+  "mean_latency_ms": 941.873
+}

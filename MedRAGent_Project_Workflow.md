@@ -11,7 +11,7 @@
 > **Current Status (8 December 2026):**
 > **Phases A, B, and C are complete.** The 18-textbook corpus, dense FAISS + BM25 indexes, frozen 500-question subjective benchmark, subjective baseline results, and chunking/storage ablations are all finished.
 > **Phase D (Advanced Retrieval) is complete:** fusion/reranking ablation, frozen-test advanced-system evaluation, deterministic controller, and paired comparison report are recorded.
-> **Phase E (External Validation, Dashboard UI, Literature Table, Final Package)** has not started yet.
+> **Phase E (External Validation, Dashboard UI, Literature Table, Final Package) is complete:** PubMedQA validation (`phase_e/pubmedqa_bm25_summary.json`), Version 1 Glassmorphism UI (`ui/`), literature comparison (`phase_e/comparison_table.jsonl`), and final reproducibility package (`phase_e/FINAL_REPRODUCIBILITY_REPORT.md`) are committed.
 
 ---
 
@@ -38,8 +38,8 @@
    Fusion + Reranking │ Iterative │ Hierarchical │ Corrective │ Agentic Router
         │
         ▼
-[Phase E: External Validation, Dashboard UI & Final Package] ⏳ NEXT
-   PubMedQA / MEDIQA-AnS │ Streamlit/Gradio UI │ Literature Table │ Final Repro
+[Phase E: External Validation, Dashboard UI & Final Package] ✅ DONE
+   PubMedQA (`phase_e/`) │ Glassmorphism UI (`ui/`) │ Literature Table │ Final Repro
 ```
 
 ---
@@ -96,11 +96,11 @@ You can command me to execute any remaining step by name (e.g., *"Build Step E.2
 - **Step D.3 — Implement Agent / Controller Routing (`src/controller.py`):** ✅ **DONE.** Deterministically classify factual, multi-hop, and clearly out-of-scope questions; route to hybrid, iterative, corrective, or abstain using evidence grading and a maximum of four retrieval calls per question (observed maximum: 4).
 - **Step D.4 — Unified Phase D Comparison Report:** ✅ **DONE** (`experiments/results/phase_d/subjective_phase_d_comparison.json`). It contains all four baselines plus advanced systems, paired on the same 100 test question IDs, with per-system metrics and matched-question deltas against hybrid. The D.1 dev ablation remains separate from the frozen-test comparison.
 
-### Phase E — External Validation, Dashboard UI & Final Package
-- **Step E.1 — External Validation:** Evaluate the frozen system on **PubMedQA** (and optionally **MEDIQA-AnS**) in separate tables to test generalization and abstention.
-- **Step E.2 — Build Interactive Dashboard UI (`app.py`):** Build a Streamlit or Gradio app with: question input, textbook filter (all 18 or subset), retrieval strategy selector, answer + evidence status badge, clickable citations with passage excerpts, latency/token metrics, non-clinical-use banner, and JSON audit export.
-- **Step E.3 — Literature Comparison Table:** Build `experiments/literature/comparison_table.jsonl` comparing MedRAGent against published MedRAG / MedQA / BioASQ baselines on compatible splits.
-- **Step E.4 — Final Reproducibility Package:** Freeze final commit hash, `requirements.txt`, commands, and summary report for final presentation.
+### Phase E — External Validation, Dashboard UI & Final Package ✅ DONE
+- **Step E.1 — External Validation:** ✅ **DONE** (`phase_e/evaluate_pubmedqa.py`, `phase_e/pubmedqa_bm25_summary.json`). Evaluated 100 `qiaojin/PubMedQA (pqa_labeled)` questions on the 18-textbook BM25 index (`bm25` no-LLM mode: `0.37` decision accuracy, `0.2948` macro-F1, `0.9967` lexical faithfulness, `941.9 ms` latency; `--mode frozen` ready for Ollama hosts).
+- **Step E.2 — Build Interactive Dashboard UI (`ui/`):** ✅ **DONE** (`ui/server.py`, `ui/static/`). FastAPI + Botanical Glassmorphism 3-column UI with conversation history, fixed Agentic CRAG across all 18 textbooks, high-visibility `Show Background Process` toggle, live SSE bullet logs, retrieved passage viewer, and JSON audit export.
+- **Step E.3 — Literature Comparison Table:** ✅ **DONE** (`phase_e/comparison_table.jsonl`, `phase_e/comparison_summary.md`). Compares MedRAGent Phase D & PubMedQA results alongside published MedRAG/MIRAGE (2024), i-MedRAG (2024), Self-BioRAG (2024), and CRAG (2024) baselines.
+- **Step E.4 — Final Reproducibility Package:** ✅ **DONE** (`requirements.txt`, `phase_e/FINAL_REPRODUCIBILITY_REPORT.md`). Pinned dependency versions, verified test suite (`12 passed`), and exact run commands.
 
 ---
 

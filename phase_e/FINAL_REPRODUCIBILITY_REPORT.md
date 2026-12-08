@@ -16,7 +16,7 @@ pip install -r requirements.txt
 
 ### B. Verify Core Controller, Phase D Metrics & PubMedQA Unit Tests
 ```bash
-python -m pytest tests/test_controller.py tests/test_phase_d_metrics.py tests/test_pubmedqa_eval.py -q
+python -m pytest tests/test_controller.py tests/test_phase_d_metrics.py phase_e/test_pubmedqa_eval.py -q
 ```
 - **Verified Output:** `12 passed in 0.42s`
 
@@ -36,12 +36,12 @@ python scripts/evaluate_advanced_subjective.py --top-k 5
 ### E. Run Step E.1 External Validation on PubMedQA (`pqa_labeled`)
 ```bash
 # No-LLM BM25 baseline (runs without Ollama):
-python scripts/evaluate_pubmedqa.py --limit 100 --mode bm25
+python phase_e/evaluate_pubmedqa.py --limit 100 --mode bm25
 
 # Full frozen Hybrid + Agentic Controller run (requires Ollama):
-python scripts/evaluate_pubmedqa.py --limit 100 --mode frozen
+python phase_e/evaluate_pubmedqa.py --limit 100 --mode frozen
 ```
-- **Saved BM25 Baseline:** [pubmedqa_bm25_summary.json](file:///C:/Users/kiran/OneDrive/Desktop/sem7/major/MedRAGent/experiments/results/phase_e/pubmedqa_bm25_summary.json)
+- **Saved BM25 Baseline:** [pubmedqa_bm25_summary.json](file:///C:/Users/kiran/OneDrive/Desktop/sem7/major/MedRAGent/phase_e/pubmedqa_bm25_summary.json)
 
 ---
 
@@ -54,5 +54,5 @@ python scripts/evaluate_pubmedqa.py --limit 100 --mode frozen
 - **Phase E.1 External Validation (`PubMedQA pqa_labeled`, `n=100`, `bm25` mode):**
   - `Decision Accuracy = 0.3700`, `Macro-F1 = 0.2948`, `Lexical Faithfulness = 0.9967`, `Mean Latency = 941.9 ms`
 - **Phase E.3 Literature Comparison:**
-  - [comparison_table.jsonl](file:///C:/Users/kiran/OneDrive/Desktop/sem7/major/MedRAGent/experiments/literature/comparison_table.jsonl) (`10` entries)
-  - [comparison_summary.md](file:///C:/Users/kiran/OneDrive/Desktop/sem7/major/MedRAGent/experiments/literature/comparison_summary.md)
+  - [comparison_table.jsonl](file:///C:/Users/kiran/OneDrive/Desktop/sem7/major/MedRAGent/phase_e/comparison_table.jsonl) (`10` entries)
+  - [comparison_summary.md](file:///C:/Users/kiran/OneDrive/Desktop/sem7/major/MedRAGent/phase_e/comparison_summary.md)

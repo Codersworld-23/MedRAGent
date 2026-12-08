@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from scripts.evaluate_pubmedqa import evaluate_pubmedqa, extract_yes_no_maybe, macro_f1_decisions
+from phase_e.evaluate_pubmedqa import evaluate_pubmedqa, extract_yes_no_maybe, macro_f1_decisions
 from src.bm25 import RetrievedChunk
 
 
