@@ -110,6 +110,12 @@ chroma.sqlite3
 /experiments/results/*
 !/experiments/results/test_frozen_2026-11-23/
 !/experiments/results/subjective_baseline/
+!/experiments/results/phase_d/
+/experiments/results/phase_d/*
+!/experiments/results/phase_d/subjective_phase_d_comparison.json
+!/experiments/results/phase_d/step_d2_test_frozen_2026-12-08/
+/experiments/results/phase_d/step_d2_test_frozen_2026-12-08/*
+!/experiments/results/phase_d/step_d2_test_frozen_2026-12-08/step_d2_summary.json
 
 
 # Generated analysis
@@ -120,6 +126,7 @@ chroma.sqlite3
 !/experiments/analysis/chunking_answer_quality_dev.json
 !/experiments/analysis/chunking_selected_test.json
 !/experiments/analysis/chunk_variants_summary.json
+!/experiments/analysis/step_d1_fusion_ablation.json
 !/experiments/analysis/storage_backend_ablation.json
 !/experiments/analysis/textbook_filter_demo.json
 

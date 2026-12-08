@@ -19,6 +19,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.bm25 import RetrievedChunk
+from src.embeddings import OllamaEmbeddingClient
 from src.reranker import CrossEncoderReranker, fuse_weighted_rrf
 
 
@@ -41,7 +42,7 @@ def eval_hits(retrieved: list[RetrievedChunk], gold_ids: list[str]) -> dict[str,
 
 
 def main() -> int:
-    test_jsonl = Path(r"C:\Users\kiran\OneDrive\Desktop\sem7\major\test\eval_questions_shared.jsonl")
+    test_jsonl = PROJECT_ROOT / "datasets" / "subjective" / "textbook_subjective_benchmark_v1_dev.jsonl"
     bm25_path = PROJECT_ROOT / "indexes" / "full_textbooks" / "bm25_full_textbooks.pkl"
     faiss_path = PROJECT_ROOT / "indexes" / "full_textbooks_dense" / "dense_full_textbooks.faiss"
     meta_path = PROJECT_ROOT / "indexes" / "full_textbooks_dense" / "dense_index_metadata.json"
@@ -55,11 +56,11 @@ def main() -> int:
     with meta_path.open("r", encoding="utf-8") as f:
         chunk_manifest = json.load(f)["chunks"]
 
-    embed_model = SentenceTransformer("all-MiniLM-L6-v2", device="cpu")
+    embed_model = OllamaEmbeddingClient("nomic-embed-text:latest", base_url="http://localhost:11434")
     reranker = CrossEncoderReranker("cross-encoder/ms-marco-MiniLM-L-6-v2", device="cpu")
 
     questions = [json.loads(line) for line in test_jsonl.open("r", encoding="utf-8") if line.strip()]
-    questions = [q for q in questions if q.get("source_chunk_ids")]
+    questions = [q for q in questions if (q.get("expected_doc_ids") or q.get("source_chunk_ids"))]
     print(f"Evaluating Step D.1 fusion methods on {len(questions)} subjective questions...")
 
     configs = [
@@ -75,7 +76,7 @@ def main() -> int:
 
     for idx, q in enumerate(questions, start=1):
         query = q["question"]
-        gold_ids = q["source_chunk_ids"]
+        gold_ids = q.get("expected_doc_ids") or q.get("source_chunk_ids", [])
 
         # BM25 top-20
         t0 = time.perf_counter()
@@ -84,8 +85,7 @@ def main() -> int:
 
         # Dense top-20
         t0 = time.perf_counter()
-        q_vec = embed_model.encode([query], convert_to_numpy=True, normalize_embeddings=False)
-        q_vec = np.asarray(q_vec, dtype=np.float32)
+        q_vec = np.asarray(embed_model.embed([query]), dtype=np.float32)
         faiss.normalize_L2(q_vec)
         scores, indices = faiss_index.search(q_vec, 20)
         dense_top20: list[RetrievedChunk] = []

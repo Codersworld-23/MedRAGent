@@ -1,0 +1,680 @@
+{
+  "benchmark": "E:\\PEC\\7th sem\\major\\MedRAGent\\datasets\\subjective\\textbook_subjective_benchmark_v1_test.jsonl",
+  "question_count": 100,
+  "paired_baseline": "hybrid",
+  "systems": {
+    "llm_only": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.0,
+      "recall_at_5": 0.0,
+      "mrr": 0.0,
+      "citation_faithfulness_lexical": 0.0,
+      "mean_latency_ms": 1596.45,
+      "abstention_rate": 0.0,
+      "mean_reference_token_f1": 0.3814
+    },
+    "bm25": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.6556,
+      "recall_at_5": 0.6222,
+      "mrr": 0.5717,
+      "citation_faithfulness_lexical": 0.6593,
+      "mean_latency_ms": 4429.038,
+      "abstention_rate": 0.02,
+      "mean_reference_token_f1": 0.2961
+    },
+    "dense": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.6444,
+      "recall_at_5": 0.6056,
+      "mrr": 0.5124,
+      "citation_faithfulness_lexical": 0.6942,
+      "mean_latency_ms": 2505.244,
+      "abstention_rate": 0.03,
+      "mean_reference_token_f1": 0.2886
+    },
+    "hybrid": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.7556,
+      "recall_at_5": 0.7167,
+      "mrr": 0.5993,
+      "citation_faithfulness_lexical": 0.6758,
+      "mean_latency_ms": 4974.139,
+      "abstention_rate": 0.01,
+      "mean_reference_token_f1": 0.286
+    },
+    "iterative": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.6444,
+      "recall_at_5": 0.6056,
+      "mrr": 0.5085,
+      "citation_faithfulness_lexical": 0.7042,
+      "mean_latency_ms": 9865.985,
+      "abstention_rate": 0.01,
+      "mean_reference_token_f1": 0.293
+    },
+    "corrective": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.6889,
+      "recall_at_5": 0.6444,
+      "mrr": 0.5661,
+      "citation_faithfulness_lexical": 0.3919,
+      "mean_latency_ms": 6580.69,
+      "abstention_rate": 0.59,
+      "mean_reference_token_f1": 0.1994
+    },
+    "hierarchical": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.6444,
+      "recall_at_5": 0.6111,
+      "mrr": 0.5389,
+      "citation_faithfulness_lexical": 0.735,
+      "mean_latency_ms": 4886.745,
+      "abstention_rate": 0.04,
+      "mean_reference_token_f1": 0.3004
+    },
+    "controller": {
+      "questions": 100,
+      "retrieval_labeled_questions": 90,
+      "hit_rate_at_5": 0.6444,
+      "recall_at_5": 0.6056,
+      "mrr": 0.5356,
+      "citation_faithfulness_lexical": 0.5767,
+      "mean_latency_ms": 10195.976,
+      "abstention_rate": 0.31,
+      "mean_reference_token_f1": 0.2726
+    }
+  },
+  "paired_vs_hybrid": {
+    "llm_only": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.75556,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 22,
+            "hybrid_better": 68
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.71667,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 22,
+            "hybrid_better": 68
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.59926,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 22,
+            "hybrid_better": 68
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": -0.67583,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 32,
+            "hybrid_better": 68
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": 3377.68935,
+          "wins_ties_losses": {
+            "system_better": 100,
+            "tie": 0,
+            "hybrid_better": 0
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": -0.01,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 99,
+            "hybrid_better": 1
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": 0.0954,
+          "wins_ties_losses": {
+            "system_better": 59,
+            "tie": 2,
+            "hybrid_better": 39
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    },
+    "bm25": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.1,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 81,
+            "hybrid_better": 9
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.09444,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 80,
+            "hybrid_better": 10
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.02759,
+          "wins_ties_losses": {
+            "system_better": 13,
+            "tie": 59,
+            "hybrid_better": 18
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": -0.0165,
+          "wins_ties_losses": {
+            "system_better": 8,
+            "tie": 82,
+            "hybrid_better": 10
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": 545.10073,
+          "wins_ties_losses": {
+            "system_better": 70,
+            "tie": 0,
+            "hybrid_better": 30
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": 0.01,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 97,
+            "hybrid_better": 1
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": 0.0101,
+          "wins_ties_losses": {
+            "system_better": 32,
+            "tie": 42,
+            "hybrid_better": 26
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    },
+    "dense": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 76,
+            "hybrid_better": 12
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 75,
+            "hybrid_better": 13
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.08685,
+          "wins_ties_losses": {
+            "system_better": 10,
+            "tie": 58,
+            "hybrid_better": 22
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": 0.01833,
+          "wins_ties_losses": {
+            "system_better": 8,
+            "tie": 86,
+            "hybrid_better": 6
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": 2468.89439,
+          "wins_ties_losses": {
+            "system_better": 96,
+            "tie": 0,
+            "hybrid_better": 4
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": 0.02,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 98,
+            "hybrid_better": 0
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": 0.00253,
+          "wins_ties_losses": {
+            "system_better": 32,
+            "tie": 35,
+            "hybrid_better": 33
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    },
+    "iterative": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 76,
+            "hybrid_better": 12
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 75,
+            "hybrid_better": 13
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.09074,
+          "wins_ties_losses": {
+            "system_better": 7,
+            "tie": 63,
+            "hybrid_better": 20
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": 0.02833,
+          "wins_ties_losses": {
+            "system_better": 9,
+            "tie": 85,
+            "hybrid_better": 6
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": -4891.84645,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 0,
+            "hybrid_better": 98
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": 0.0,
+          "wins_ties_losses": {
+            "system_better": 0,
+            "tie": 100,
+            "hybrid_better": 0
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": 0.00701,
+          "wins_ties_losses": {
+            "system_better": 33,
+            "tie": 30,
+            "hybrid_better": 37
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    },
+    "corrective": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.06667,
+          "wins_ties_losses": {
+            "system_better": 3,
+            "tie": 78,
+            "hybrid_better": 9
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.07222,
+          "wins_ties_losses": {
+            "system_better": 3,
+            "tie": 77,
+            "hybrid_better": 10
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.03315,
+          "wins_ties_losses": {
+            "system_better": 9,
+            "tie": 67,
+            "hybrid_better": 14
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": -0.28393,
+          "wins_ties_losses": {
+            "system_better": 7,
+            "tie": 58,
+            "hybrid_better": 35
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": -1606.55138,
+          "wins_ties_losses": {
+            "system_better": 42,
+            "tie": 0,
+            "hybrid_better": 58
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": 0.58,
+          "wins_ties_losses": {
+            "system_better": 58,
+            "tie": 42,
+            "hybrid_better": 0
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": -0.08665,
+          "wins_ties_losses": {
+            "system_better": 39,
+            "tie": 12,
+            "hybrid_better": 49
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    },
+    "hierarchical": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 76,
+            "hybrid_better": 12
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.10556,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 75,
+            "hybrid_better": 13
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.06037,
+          "wins_ties_losses": {
+            "system_better": 8,
+            "tie": 65,
+            "hybrid_better": 17
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": 0.05917,
+          "wins_ties_losses": {
+            "system_better": 14,
+            "tie": 78,
+            "hybrid_better": 8
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": 87.39366,
+          "wins_ties_losses": {
+            "system_better": 51,
+            "tie": 0,
+            "hybrid_better": 49
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": 0.03,
+          "wins_ties_losses": {
+            "system_better": 4,
+            "tie": 95,
+            "hybrid_better": 1
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": 0.01441,
+          "wins_ties_losses": {
+            "system_better": 33,
+            "tie": 31,
+            "hybrid_better": 36
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    },
+    "controller": {
+      "paired_questions": 100,
+      "metrics": {
+        "hit_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 76,
+            "hybrid_better": 12
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "recall_at_5": {
+          "n": 90,
+          "mean_paired_delta": -0.11111,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 75,
+            "hybrid_better": 13
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "mrr": {
+          "n": 90,
+          "mean_paired_delta": -0.0637,
+          "wins_ties_losses": {
+            "system_better": 8,
+            "tie": 66,
+            "hybrid_better": 16
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "citation_faithfulness": {
+          "n": 100,
+          "mean_paired_delta": -0.09917,
+          "wins_ties_losses": {
+            "system_better": 7,
+            "tie": 77,
+            "hybrid_better": 16
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "latency_ms": {
+          "n": 100,
+          "mean_paired_delta": -5221.83726,
+          "wins_ties_losses": {
+            "system_better": 2,
+            "tie": 0,
+            "hybrid_better": 98
+          },
+          "delta_note": "Hybrid latency minus system latency; positive favors the system."
+        },
+        "abstention": {
+          "n": 100,
+          "mean_paired_delta": 0.3,
+          "wins_ties_losses": {
+            "system_better": 30,
+            "tie": 70,
+            "hybrid_better": 0
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        },
+        "reference_token_f1": {
+          "n": 100,
+          "mean_paired_delta": -0.01337,
+          "wins_ties_losses": {
+            "system_better": 43,
+            "tie": 20,
+            "hybrid_better": 37
+          },
+          "delta_note": "System minus hybrid; positive favors the system."
+        }
+      }
+    }
+  },
+  "step_d1_dev_ablation": {
+    "question_count": 360,
+    "best_hit_recall": "rrf_weighted_0.3_0.7",
+    "best_mrr": "rrf_equal_1.0_1.0",
+    "results": {
+      "bm25_only": {
+        "hit_rate": 0.6639,
+        "recall_at_5": 0.6264,
+        "mrr": 0.5657,
+        "mean_latency_ms": 2737.4,
+        "questions": 360
+      },
+      "dense_only": {
+        "hit_rate": 0.6528,
+        "recall_at_5": 0.6042,
+        "mrr": 0.5045,
+        "mean_latency_ms": 2156.68,
+        "questions": 360
+      },
+      "rrf_equal_1.0_1.0": {
+        "hit_rate": 0.7139,
+        "recall_at_5": 0.6625,
+        "mrr": 0.5838,
+        "mean_latency_ms": 4894.26,
+        "questions": 360
+      },
+      "rrf_weighted_0.3_0.7": {
+        "hit_rate": 0.7167,
+        "recall_at_5": 0.6639,
+        "mrr": 0.5794,
+        "mean_latency_ms": 4894.19,
+        "questions": 360
+      },
+      "rrf_weighted_0.7_0.3": {
+        "hit_rate": 0.7,
+        "recall_at_5": 0.6528,
+        "mrr": 0.5813,
+        "mean_latency_ms": 4894.19,
+        "questions": 360
+      },
+      "hybrid_reranker_top20": {
+        "hit_rate": 0.6972,
+        "recall_at_5": 0.6486,
+        "mrr": 0.5705,
+        "mean_latency_ms": 5695.46,
+        "questions": 360
+      }
+    },
+    "note": "D.1 uses 360 dev questions and is not pooled with the frozen 100-question test."
+  },
+  "evaluation_notes": [
+    "Paired deltas compare identical question IDs from the frozen test set.",
+    "Reference token F1 and citation faithfulness are lexical diagnostics, not expert clinical judgments.",
+    "Hit, recall, and MRR are computed only for the 90 in-corpus labeled questions.",
+    "Positive paired delta favors the advanced system; latency uses hybrid minus system.",
+    "The controller's four-call budget counts retrieval operations, not evidence-grading or final-generation requests.",
+    "The multi-textbook hierarchy groups source textbook parents; it is separate from the legacy single-DSM-5 RAPTOR index."
+  ]
+}

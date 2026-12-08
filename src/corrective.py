@@ -23,13 +23,13 @@ import sys
 import time
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, List, Optional, Tuple
+from typing import Any, List, Optional
 
 import faiss
 import numpy as np
-from sentence_transformers import SentenceTransformer
 
 from src.bm25 import RetrievedChunk
+from src.embeddings import OllamaEmbeddingClient
 from src.subjective import SubjectiveResponse, build_subjective_prompt
 
 
@@ -70,14 +70,23 @@ class CorrectiveRAGPipeline:
         bm25_path: str | Path,
         faiss_path: str | Path,
         metadata_path: str | Path,
-        embedding_model_name: str = "all-MiniLM-L6-v2",
+        embedding_model_name: str | None = None,
+        embedding_base_url: str = "http://127.0.0.1:11434",
         llm_client: Optional[Any] = None,
         rrf_k: int = 60,
+        bm25_weight: float = 0.3,
+        dense_weight: float = 0.7,
     ) -> None:
+        if rrf_k <= 0:
+            raise ValueError("rrf_k must be positive")
+        if bm25_weight < 0 or dense_weight < 0 or bm25_weight + dense_weight <= 0:
+            raise ValueError("RRF weights must be non-negative with a positive sum")
         self.bm25_path = Path(bm25_path)
         self.faiss_path = Path(faiss_path)
         self.metadata_path = Path(metadata_path)
         self.rrf_k = rrf_k
+        self.bm25_weight = bm25_weight
+        self.dense_weight = dense_weight
         self.llm_client = llm_client
 
         # 1. Load BM25 Index
@@ -99,7 +108,25 @@ class CorrectiveRAGPipeline:
             self.chunk_manifest = meta["chunks"]
 
         # 4. Load Embedding Model
-        self.embedding_model = SentenceTransformer(embedding_model_name, device="cpu")
+        model_name = embedding_model_name or meta.get("model_name")
+        if not model_name:
+            raise ValueError("Dense metadata must provide an embedding model name")
+        if len(self.chunk_manifest) != len(self.bm25.chunks):
+            raise ValueError("Dense metadata and BM25 corpus have different chunk counts")
+        if [item["chunk_id"] for item in self.chunk_manifest] != [
+            chunk.chunk_id for chunk in self.bm25.chunks
+        ]:
+            raise ValueError("Dense metadata ordering does not match the BM25 corpus")
+        if self.faiss_index.ntotal != len(self.chunk_manifest):
+            raise ValueError("Dense FAISS index and metadata have different vector counts")
+        if meta.get("backend") == "ollama":
+            self.embedding_model = OllamaEmbeddingClient(model_name, embedding_base_url)
+        elif meta.get("backend") == "sentence-transformers":
+            from sentence_transformers import SentenceTransformer
+
+            self.embedding_model = SentenceTransformer(model_name, device="cpu")
+        else:
+            raise ValueError(f"Unsupported dense embedding backend: {meta.get('backend')}")
 
     def hybrid_search(self, query: str, top_k: int = 5) -> list[RetrievedChunk]:
         """
@@ -109,8 +136,20 @@ class CorrectiveRAGPipeline:
         bm25_hits = self.bm25.retrieve(query, top_k=top_k * 2)
 
         # B. Dense FAISS Search
-        q_vec = self.embedding_model.encode([query], convert_to_numpy=True, normalize_embeddings=False)
+        if isinstance(self.embedding_model, OllamaEmbeddingClient):
+            q_vec = np.asarray(self.embedding_model.embed([query]), dtype=np.float32)
+        else:
+            q_vec = self.embedding_model.encode(
+                [query],
+                convert_to_numpy=True,
+                normalize_embeddings=False,
+            )
         q_vec = np.asarray(q_vec, dtype=np.float32)
+        if q_vec.shape != (1, self.faiss_index.d):
+            raise ValueError(
+                f"Embedding dimension {q_vec.shape[-1]} does not match "
+                f"FAISS dimension {self.faiss_index.d}"
+            )
         faiss.normalize_L2(q_vec)
         scores, indices = self.faiss_index.search(q_vec, top_k * 2)
 
@@ -142,9 +181,9 @@ class CorrectiveRAGPipeline:
         def rrf_score(cid: str) -> float:
             score = 0.0
             if cid in bm25_ranks:
-                score += 1.0 / (self.rrf_k + bm25_ranks[cid])
+                score += self.bm25_weight / (self.rrf_k + bm25_ranks[cid])
             if cid in dense_ranks:
-                score += 1.0 / (self.rrf_k + dense_ranks[cid])
+                score += self.dense_weight / (self.rrf_k + dense_ranks[cid])
             return score
 
         fused = sorted(all_hits.values(), key=lambda c: (-rrf_score(c.chunk_id), c.chunk_id))[:top_k]

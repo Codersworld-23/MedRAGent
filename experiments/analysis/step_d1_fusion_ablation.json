@@ -1,0 +1,44 @@
+{
+  "bm25_only": {
+    "hit_rate": 0.6639,
+    "recall_at_5": 0.6264,
+    "mrr": 0.5657,
+    "mean_latency_ms": 2737.4,
+    "questions": 360
+  },
+  "dense_only": {
+    "hit_rate": 0.6528,
+    "recall_at_5": 0.6042,
+    "mrr": 0.5045,
+    "mean_latency_ms": 2156.68,
+    "questions": 360
+  },
+  "rrf_equal_1.0_1.0": {
+    "hit_rate": 0.7139,
+    "recall_at_5": 0.6625,
+    "mrr": 0.5838,
+    "mean_latency_ms": 4894.26,
+    "questions": 360
+  },
+  "rrf_weighted_0.3_0.7": {
+    "hit_rate": 0.7167,
+    "recall_at_5": 0.6639,
+    "mrr": 0.5794,
+    "mean_latency_ms": 4894.19,
+    "questions": 360
+  },
+  "rrf_weighted_0.7_0.3": {
+    "hit_rate": 0.7,
+    "recall_at_5": 0.6528,
+    "mrr": 0.5813,
+    "mean_latency_ms": 4894.19,
+    "questions": 360
+  },
+  "hybrid_reranker_top20": {
+    "hit_rate": 0.6972,
+    "recall_at_5": 0.6486,
+    "mrr": 0.5705,
+    "mean_latency_ms": 5695.46,
+    "questions": 360
+  }
+}
