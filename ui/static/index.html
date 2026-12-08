@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MedRAGent</title>
+  <link rel="stylesheet" href="/static/styles.css?v=5" />
+</head>
+<body>
+  <!-- Ambient Botanical / Sage Gradient Drift -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <!-- 3-Column Side-by-Side Frosted Glass Workspace -->
+  <main class="workspace trace-hidden" id="workspace">
+    <!-- LEFTMOST PANEL: Normal Chat History -->
+    <aside class="panel history-panel glass-card">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">HISTORY</span>
+          <h2>Conversations</h2>
+        </div>
+        <button class="ghost-btn" id="newChatBtn" title="Start new chat">+ New</button>
+      </div>
+
+      <div class="history-list" id="historyList" aria-label="Chat History"></div>
+
+      <div class="history-footer">
+        <button class="ghost-btn full-btn" id="clearHistoryBtn">Clear History</button>
+      </div>
+    </aside>
+
+    <!-- MIDDLE PANEL: Chatbot, Books Used & Citations -->
+    <section class="panel chat-panel glass-card">
+      <div class="panel-header">
+        <div class="brand-inline">
+          <span class="brand-dot"></span>
+          <h2>MedRAGent</h2>
+        </div>
+        <button type="button" class="trace-toggle-btn" id="toggleTraceBtn" aria-expanded="false">
+          <span class="trace-btn-dot"></span>
+          <svg class="trace-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+          <span class="trace-btn-label">Show Background Process</span>
+        </button>
+      </div>
+
+      <!-- Chat Feed -->
+      <div class="chat-feed" id="chatFeed">
+        <div class="welcome-card">
+          <p class="welcome-title">Medical Textbook Assistant</p>
+          <p class="welcome-desc">
+            Ask a clinical question. Grounded answers, cited textbooks, and live retrieval steps appear side by side.
+          </p>
+        </div>
+      </div>
+
+      <!-- Active Step Loader -->
+      <div class="step-loader hidden" id="stepLoader">
+        <div class="pulse-ring"></div>
+        <div class="loader-text">
+          <span class="loader-stage" id="loaderStage">Initializing...</span>
+          <span class="loader-sub" id="loaderSub">Preparing retrieval pipeline</span>
+        </div>
+      </div>
+
+      <!-- Input Composer -->
+      <form class="composer" id="queryForm">
+        <textarea
+          id="questionInput"
+          rows="2"
+          placeholder="Ask a medical question..."
+        >What is the first-line preoperative pharmacological management for pheochromocytoma?</textarea>
+        <button type="submit" class="send-btn" id="runBtn">Send</button>
+      </form>
+    </section>
+
+    <!-- RIGHT PANEL: Live Background Trace, One-Liner Logs & Passages -->
+    <section class="panel trace-panel glass-card hidden" id="tracePanel">
+      <div class="panel-header">
+        <div>
+          <span class="eyebrow">BACKGROUND TRACE</span>
+          <h2>Pipeline Execution</h2>
+        </div>
+        <span class="latency-badge" id="latencyBadge">Ready</span>
+      </div>
+
+      <!-- Live Log Stream -->
+      <div class="trace-section">
+        <div class="section-label">
+          <span>Logs</span>
+          <span class="mini-tag" id="modelTag">all-MiniLM-L6-v2 · BM25 · CrossEncoder</span>
+        </div>
+        <div class="log-feed" id="logFeed">
+          <div class="log-placeholder">Waiting for query execution...</div>
+        </div>
+      </div>
+
+      <!-- Retrieved Evidence Passages -->
+      <div class="trace-section passages-section">
+        <div class="section-label">
+          <span>Retrieved Textbook Passages</span>
+          <button class="ghost-btn hidden" id="downloadAuditBtn">Export JSON</button>
+        </div>
+        <div class="passages-list" id="passagesList">
+          <div class="log-placeholder">Retrieved passages and scores will appear here.</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/app.js?v=5"></script>
+</body>
+</html>
