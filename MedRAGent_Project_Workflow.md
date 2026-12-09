@@ -11,7 +11,7 @@
 > **Current Status (8 December 2026):**
 > **Phases A, B, and C are complete.** The 18-textbook corpus, dense FAISS + BM25 indexes, frozen 500-question subjective benchmark, subjective baseline results, and chunking/storage ablations are all finished.
 > **Phase D (Advanced Retrieval) is complete:** fusion/reranking ablation, frozen-test advanced-system evaluation, deterministic controller, and paired comparison report are recorded.
-> **Phase E (External Validation, Dashboard UI, Literature Table, Final Package) is complete:** PubMedQA validation (`phase_e/pubmedqa_bm25_summary.json`), Version 1 Glassmorphism UI (`ui/`), literature comparison (`phase_e/comparison_table.jsonl`), and final reproducibility package (`phase_e/FINAL_REPRODUCIBILITY_REPORT.md`) are committed.
+> **Phase E (External Validation, Dashboard UI, Literature Table, Final Package) is complete (except full Ollama `--mode frozen` PubMedQA results):** PubMedQA `bm25` baseline (`phase_e/pubmedqa_bm25_summary.json`), Version 1 Glassmorphism UI (`ui/`), literature comparison (`phase_e/comparison_table.jsonl`), End-Sem PPTX (`phase_e/MedRAGent_EndSem_Defense_Group52.pptx`), and reproducibility report (`phase_e/FINAL_REPRODUCIBILITY_REPORT.md`) are committed; `--mode frozen` PubMedQA run is pending on an Ollama host.
 
 ---
 
