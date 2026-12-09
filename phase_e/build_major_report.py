@@ -62,31 +62,35 @@ def add_bullet(doc: Document, lead: str, body: str, size: int = 12) -> None:
 def add_chapter(doc: Document, title: str, page_break: bool = True) -> None:
     if page_break:
         doc.add_page_break()
-    add_para(
-        doc,
-        title,
-        size=18,
-        bold=True,
-        align=WD_ALIGN_PARAGRAPH.LEFT,
-        line_spacing=1.15,
-        space_before=6,
-        space_after=12,
-        color=RGBColor(0x1B, 0x2A, 0x4A),
-    )
+    p = doc.add_paragraph(style="Heading 1")
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.line_spacing = 1.15
+    p.paragraph_format.space_before = Pt(6)
+    p.paragraph_format.space_after = Pt(12)
+    r = p.add_run(title)
+    set_run_font(r, size=18, bold=True, color=RGBColor(0x1B, 0x2A, 0x4A))
 
 
 def add_section(doc: Document, title: str) -> None:
-    add_para(
-        doc,
-        title,
-        size=14,
-        bold=True,
-        align=WD_ALIGN_PARAGRAPH.LEFT,
-        line_spacing=1.25,
-        space_before=10,
-        space_after=6,
-        color=RGBColor(0x18, 0x43, 0x2E),
-    )
+    p = doc.add_paragraph(style="Heading 2")
+    p.alignment = WD_ALIGN_PARAGRAPH.LEFT
+    p.paragraph_format.line_spacing = 1.25
+    p.paragraph_format.space_before = Pt(10)
+    p.paragraph_format.space_after = Pt(6)
+    r = p.add_run(title)
+    set_run_font(r, size=14, bold=True, color=RGBColor(0x18, 0x43, 0x2E))
+
+
+def add_word_toc(doc: Document) -> None:
+    p = doc.add_paragraph()
+    p.paragraph_format.space_after = Pt(6)
+    r = p.add_run("(In Microsoft Word: Right-click below -> Update Field -> Update entire table to refresh exact page numbers.)")
+    set_run_font(r, size=10, italic=True, color=RGBColor(0x47, 0x55, 0x69))
+
+    p_toc = doc.add_paragraph()
+    fld = OxmlElement("w:fldSimple")
+    fld.set(qn("w:instr"), 'TOC \\o "1-2" \\h \\z \\u')
+    p_toc._p.append(fld)
 
 
 def add_subsection(doc: Document, title: str) -> None:
@@ -257,24 +261,21 @@ def build_report(out_path: Path) -> None:
 
     # 6. TABLE OF CONTENTS & LISTS
     add_chapter(doc, "TABLE OF CONTENTS")
-    toc_rows = [
-        ["Front Matter", "Declaration, Certificate, Acknowledgement, Abstract", "i – iv"],
-        ["Chapter 1", "Introduction (Motivation, Problem Statement, Objectives, Iteration-Wise Overview)", "1"],
-        ["Chapter 2", "Background & Literature Review (Medical RAG, Related Work, Research Gaps)", "2"],
-        ["Chapter 3", "Proposed Work (Phases 0–E Architecture & Mathematical Formulations)", "3"],
-        ["Chapter 4", "Implementation Details (Corpus, Dual Indexes, Tools, Interactive UI)", "4"],
-        ["Chapter 5", "Experimental Results & Comparative Analysis (Mid-Sem, Phase D, PubMedQA, Literature)", "5"],
-        ["Chapter 6", "Conclusion, Limitations & Future Scope", "6"],
-        ["References", "Academic Citations [1]–[6]", "7"],
-    ]
-    add_styled_table(doc, "Table 0.1: Report Outline", ["Section", "Contents", "Order"], toc_rows)
+    add_word_toc(doc)
 
     add_subsection(doc, "List of Figures")
-    add_bullet(doc, "Figure 3.1:", "Mathematical Formulations of BM25Okapi, Cosine Similarity, Weighted RRF, Hierarchy & CRAG.")
+    add_bullet(doc, "Figure 3.1:", "End-to-End MedRAGent System Architecture and Bounded Agentic Controller Workflow.")
+    add_bullet(doc, "Figure 3.2:", "Mathematical Formulations of BM25Okapi, Cosine Similarity, Weighted RRF, Hierarchy & CRAG.")
     add_bullet(doc, "Figure 4.1:", "MedRAGent Botanical Glassmorphism Web UI with Live Background Trace.")
     add_bullet(doc, "Figure 5.1:", "Mathematical Definitions of Retrieval, Faithfulness, and External Metrics.")
     add_bullet(doc, "Figure 5.2:", "Phase D Frozen 18-Textbook Evaluation Across 8 Systems.")
     add_bullet(doc, "Figure 5.3:", "Retrieval Hit@5 vs. Abstention Rate and End-to-End Query Latency Trade-off.")
+
+    add_subsection(doc, "List of Tables")
+    add_bullet(doc, "Table 2.1:", "Summary of Foundational Medical & Corrective RAG Literature.")
+    add_bullet(doc, "Table 4.1:", "Datasets and Corpora Used Across Phases A–E.")
+    add_bullet(doc, "Table 4.2:", "Core Repository Modules, Responsibilities, and Algorithmic Complexity.")
+    add_bullet(doc, "Table 5.1:", "Paired Phase D Frozen 18-Textbook Test Results (Preliminary / Pending Final Ollama External Runs).")
 
     add_subsection(doc, "List of Abbreviations")
     add_bullet(doc, "RAG / CRAG:", "Retrieval-Augmented Generation / Corrective Retrieval-Augmented Generation.")
@@ -350,12 +351,13 @@ def build_report(out_path: Path) -> None:
         "In Phase C, the corpus was scaled from a single book to 18 MBBS textbooks totaling 125,847 chunks. Five chunking variants and storage backends (ChromaDB vs. FAISS IndexFlatIP + pickled BM25Okapi) were benchmarked, resulting in a frozen dual-index architecture balancing sub-second lexical lookup with exact cosine similarity.",
     )
 
-    add_section(doc, "3.3 Iteration 3 (Phase D): Advanced Workflows & Mathematical Formulations")
+    add_section(doc, "3.3 Iteration 3 (Phase D): Advanced Workflows, Controller & Mathematical Formulations")
     add_para(
         doc,
-        "Phase D introduced four advanced retrieval architectures and unified them under a strict SubjectiveResponse contract (src/subjective.py): Weighted Hybrid RRF (0.3 BM25 : 0.7 Dense, k=60), 2-Level Textbook Hierarchical retrieval, Iterative query reformulation, Corrective RAG (src/corrective.py), and a bounded Agentic RetrievalController (src/controller.py, max 4 retrieval calls).",
+        "Phase D introduced four advanced retrieval architectures and unified them under a strict SubjectiveResponse contract (src/subjective.py): Weighted Hybrid RRF (0.3 BM25 : 0.7 Dense, k=60), 2-Level Textbook Hierarchical retrieval, Iterative query reformulation, Corrective RAG (src/corrective.py), and a bounded Agentic RetrievalController (src/controller.py, max 4 retrieval calls). As shown in Figure 3.1, incoming queries are first classified into out_of_scope (zero retrieval calls, immediate safe refusal), factual, or multi_hop routes before passing through the CRAG evidence gate.",
     )
-    add_figure(doc, ASSETS / "eq_retrieval.png", "Figure 3.1: Mathematical Formulations of BM25Okapi, Cosine Similarity, Weighted RRF, Hierarchy & CRAG.", width_in=6.2)
+    add_figure(doc, ASSETS / "arch_workflow.png", "Figure 3.1: End-to-End MedRAGent System Architecture and Bounded Agentic Controller Workflow.", width_in=6.3)
+    add_figure(doc, ASSETS / "eq_retrieval.png", "Figure 3.2: Mathematical Formulations of BM25Okapi, Cosine Similarity, Weighted RRF, Hierarchy & CRAG.", width_in=6.2)
 
     add_section(doc, "3.4 Iteration 4 (Phase E): External Validation, UI & Reproducibility")
     add_para(
@@ -374,10 +376,21 @@ def build_report(out_path: Path) -> None:
     ]
     add_styled_table(doc, "Table 4.1: Datasets and Corpora Used Across Phases", ["Corpus / Benchmark", "Size", "Purpose", "Details"], ds_rows)
 
-    add_section(doc, "4.2 Tools, Libraries & System Modules")
+    add_section(doc, "4.2 Tools, Libraries & Core Module Architecture")
     add_bullet(doc, "Core Python Stack:", "Python 3.13, numpy 2.2.6, rank-bm25 0.2.2, faiss-cpu 1.14.3, sentence-transformers 5.6.0, datasets 4.6.1, pytest 9.1.1.")
     add_bullet(doc, "Backend & LLM Serving:", "FastAPI 0.141.1 + Uvicorn 0.53.0 for SSE streaming; Ollama (nomic-embed-text:latest, llama3.2:latest) for frozen benchmark evaluation.")
-    add_bullet(doc, "Repository Modules:", "src/bm25.py, src/dense.py, src/hybrid.py, src/iterative.py, src/corrective.py, src/controller.py, ui/server.py, and phase_e/evaluate_pubmedqa.py.")
+    mod_rows = [
+        ["src/data.py", "18-textbook JSONL loader, manifest validation", "O(N) streaming over 125,847 chunks"],
+        ["src/bm25.py", "BM25Okapi lexical retriever & tokenizer", "Exact medical term & acronym matching"],
+        ["src/dense.py", "FAISS IndexFlatIP L2-normalized search", "Exact cosine similarity over 384/768-d vectors"],
+        ["src/hybrid.py", "Weighted RRF (0.3 BM25 + 0.7 Dense, k=60)", "Fuses lexical + semantic rankings"],
+        ["src/iterative.py", "Bounded multi-round query reformulation", "Finds scattered multi-passage evidence"],
+        ["src/corrective.py", "3-way EvidenceGrade (0.35 / 0.70) + rewrite", "Abstains safely on weak/irrelevant context"],
+        ["src/controller.py", "Deterministic intent router (call_budget=4)", "Routes factual / multi_hop / out_of_scope"],
+        ["ui/server.py", "FastAPI SSE live trace & 18-book API", "Streams bullet logs & JSON audit export"],
+        ["phase_e/evaluate_pubmedqa.py", "PubMedQA external transfer harness", "Supports --mode bm25 and --mode frozen"],
+    ]
+    add_styled_table(doc, "Table 4.2: Core Repository Modules and Responsibilities", ["Module", "Primary Role", "Key Engineering Guarantee"], mod_rows)
 
     add_section(doc, "4.3 Interactive Botanical Glassmorphism Web UI (ui/)")
     add_para(

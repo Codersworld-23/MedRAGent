@@ -145,9 +145,73 @@ def render_tradeoff_chart() -> None:
     plt.close(fig)
 
 
+def render_architecture_diagram() -> None:
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(12.0, 5.2), dpi=300)
+    fig.patch.set_facecolor(BG)
+    ax.set_facecolor(BG)
+    ax.set_xlim(0, 12)
+    ax.set_ylim(0, 5.2)
+    ax.axis("off")
+
+    def box(x, y, w, h, title, sub, fc="#FFFFFF", ec=NAVY, tc=NAVY):
+        p = FancyBboxPatch((x, y), w, h, boxstyle="round,pad=0.06,rounding_size=0.12", facecolor=fc, edgecolor=ec, linewidth=1.5)
+        ax.add_patch(p)
+        ax.text(x + w / 2, y + h * 0.64, title, ha="center", va="center", fontsize=9.5, fontweight="bold", color=tc)
+        if sub:
+            ax.text(x + w / 2, y + h * 0.28, sub, ha="center", va="center", fontsize=7.8, color="#334155")
+
+    def arrow(x1, y1, x2, y2, label=""):
+        ax.annotate("", xy=(x2, y2), xytext=(x1, y1), arrowprops=dict(arrowstyle="->", lw=1.4, color=EMERALD))
+        if label:
+            ax.text((x1 + x2) / 2, (y1 + y2) / 2 + 0.12, label, ha="center", va="bottom", fontsize=7.5, fontweight="bold", color=EMERALD)
+
+    # Row 1: Corpus -> Indexes
+    box(0.25, 3.85, 2.5, 0.95, "18 MBBS Textbooks", "125,847 Chunks + Metadata", fc="#EEF2F7", ec=NAVY)
+    box(3.35, 4.15, 2.5, 0.72, "BM25Okapi Index", "Lexical Exact Terms", fc="#FFFFFF", ec=NAVY)
+    box(3.35, 3.25, 2.5, 0.72, "FAISS IndexFlatIP", "L2-Norm Cosine Vectors", fc="#FFFFFF", ec=NAVY)
+    arrow(2.82, 4.45, 3.30, 4.51)
+    arrow(2.82, 4.15, 3.30, 3.61)
+
+    # Query -> Controller
+    box(0.25, 1.85, 2.5, 0.95, "User Clinical Query", "Web UI (SSE) / Benchmark", fc="#EFF4F0", ec=EMERALD, tc=EMERALD)
+    box(3.35, 1.85, 2.5, 0.95, "RetrievalController", "Intent + Budget (<=4 calls)", fc="#1B2A4A", ec=NAVY, tc="#FFFFFF")
+    # fix sub color on dark box
+    ax.texts[-1].set_color("#E2E8F0")
+    arrow(2.82, 2.32, 3.30, 2.32)
+
+    # Out of scope branch
+    box(3.35, 0.35, 2.5, 0.85, "Out-of-Scope Refusal", "Safe Abstention (0 calls)", fc="#FEF2F2", ec="#991B1B", tc="#991B1B")
+    arrow(4.60, 1.80, 4.60, 1.25, "out_of_scope")
+
+    # Retrieval workflows
+    box(6.55, 3.90, 2.35, 0.85, "Weighted Hybrid RRF", "0.3 BM25 + 0.7 Dense (k=60)", fc="#EFF4F0", ec=EMERALD, tc=EMERALD)
+    box(6.55, 2.75, 2.35, 0.85, "2-Level Hierarchical", "Top-2 Textbooks -> Top-K", fc="#FFFFFF", ec=NAVY)
+    box(6.55, 1.60, 2.35, 0.85, "Iterative / CRAG", "Grade + Max 1 Rewrite", fc="#FFFFFF", ec=NAVY)
+    arrow(5.90, 2.55, 6.50, 4.25, "factual")
+    arrow(5.90, 2.35, 6.50, 3.18)
+    arrow(5.90, 2.15, 6.50, 2.02, "multi_hop")
+
+    # CRAG Gate -> Output
+    box(9.45, 2.75, 2.3, 1.05, "CRAG Evidence Gate", ">0.70 Pass | <0.35 Abstain", fc="#18432E", ec=EMERALD, tc="#FFFFFF")
+    ax.texts[-1].set_color("#D1FAE5")
+    arrow(8.95, 4.30, 9.42, 3.45)
+    arrow(8.95, 3.18, 9.42, 3.25)
+    arrow(8.95, 2.02, 9.42, 3.05)
+
+    box(9.45, 0.85, 2.3, 1.05, "SubjectiveResponse", "Cited Answer + JSON Audit", fc="#EEF2F7", ec=NAVY)
+    arrow(10.60, 2.70, 10.60, 1.95)
+
+    fig.tight_layout(pad=0.2)
+    fig.savefig(ASSETS / "arch_workflow.png", dpi=300, facecolor=BG)
+    plt.close(fig)
+
+
 if __name__ == "__main__":
     render_retrieval_equations()
     render_metric_equations()
     render_comparison_chart()
     render_tradeoff_chart()
-    print("Generated all 4 assets in", ASSETS)
+    render_architecture_diagram()
+    print("Generated all 5 assets in", ASSETS)
