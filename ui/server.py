@@ -99,6 +99,41 @@ def _log_payload(step_idx: int, step_name: str, message: str, detail: str = "") 
     }
 
 
+def _complete_sentences(text: str, max_chars: int = 750) -> str:
+    """Return complete sentences up to max_chars without mid-word '...' truncation."""
+    import re
+
+    clean = " ".join(text.strip().split())
+    if not clean:
+        return ""
+    sentences = re.split(r"(?<=[.!?])\s+", clean)
+    out: list[str] = []
+    total = 0
+    for s in sentences:
+        if out and total + len(s) + 1 > max_chars:
+            break
+        out.append(s)
+        total += len(s) + 1
+    joined = " ".join(out).strip()
+    if len(joined) > max_chars and "." not in joined[:max_chars]:
+        joined = joined[:max_chars].rsplit(" ", 1)[0].rstrip(",;:") + "."
+    return joined
+
+
+def _format_complete_answer(chunks: list[Any]) -> str:
+    """Build a complete, sentence-aligned answer from top retrieved textbook chunks."""
+    if not chunks:
+        return "No passages retrieved."
+    parts: list[str] = []
+    for c in chunks[:2]:
+        book = c.get("textbook_name", "Textbook") if isinstance(c, dict) else getattr(c, "textbook_name", "Textbook")
+        text = c.get("text", "") if isinstance(c, dict) else getattr(c, "text", "")
+        body = _complete_sentences(text, max_chars=520 if not parts else 360)
+        if body:
+            parts.append(f"From {book}: {body}")
+    return "\n\n".join(parts) if parts else "No passages retrieved."
+
+
 def _filter_by_books(chunks: list[Any], books: list[str] | None) -> list[Any]:
     if not books or "All 18 Textbooks" in books:
         return chunks
@@ -196,8 +231,11 @@ def _stream_query(req: QueryRequest) -> Generator[str, None, None]:
                 ),
             ),
         )
+        answer_text = resp.answer
+        if (not req.use_ollama) and resp.evidence_status != "abstained" and resp.retrieval_results:
+            answer_text = _format_complete_answer(resp.retrieval_results)
         final_result = {
-            "answer": resp.answer,
+            "answer": answer_text,
             "evidence_status": resp.evidence_status,
             "citations": resp.citations,
             "limitations": resp.limitations,
@@ -366,11 +404,7 @@ def _synthesize(question: str, method_key: str, chunks: list[Any], req: QueryReq
         }
 
     return {
-        "answer": (
-            f"Based on {chunks[0].textbook_name} ([{chunks[0].chunk_id}]): {chunks[0].text[:420]}..."
-            if chunks
-            else "No passages retrieved."
-        ),
+        "answer": _format_complete_answer(chunks) if chunks else "No passages retrieved.",
         "evidence_status": "partial" if chunks else "abstained",
         "citations": [c.chunk_id for c in chunks[:3]],
         "limitations": "Ollama LLM toggle is off — displaying top retrieved textbook passage.",
