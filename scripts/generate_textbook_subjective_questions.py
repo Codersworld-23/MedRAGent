@@ -329,8 +329,7 @@ def _extract_json(text: str) -> dict:
 def _call_llm(
     system: str, user: str, provider: str, temperature: float = 0.6
 ) -> dict:
-    """Call an LLM via the iterative_retrival LLM client or fall back to
-    a simple Gemini API call."""
+    """Call a local Ollama model, or the Gemini API for other providers."""
     # Native Ollama path keeps local benchmark generation usable without the
     # optional OpenAI-compatible Python client.
     if provider.partition(":")[0] == "ollama":
@@ -361,21 +360,6 @@ def _call_llm(
         if not isinstance(content, str) or not content.strip():
             raise RuntimeError("Ollama returned an empty chat response")
         return _extract_json(content)
-
-    # Try using the project's medx_llm module
-    try:
-        iterative_dir = PROJECT_ROOT / "iterative_retrival"
-        if str(iterative_dir) not in sys.path:
-            sys.path.insert(0, str(iterative_dir))
-        from medx_llm import get_llm, load_project_env
-        load_project_env()
-        llm = get_llm("answer", provider if provider else None)
-        if llm is not None:
-            reply = llm.chat(system, user, temperature=temperature,
-                             max_tokens=2048, json_output=True)
-            return _extract_json(reply)
-    except ImportError:
-        pass
 
     # Fallback: direct Gemini API
     try:
@@ -599,10 +583,6 @@ def main() -> int:
     try:
         from dotenv import load_dotenv
         load_dotenv(PROJECT_ROOT / ".env", override=True)
-        # Also try iterative_retrival .env
-        env2 = PROJECT_ROOT / "iterative_retrival" / ".env"
-        if env2.exists():
-            load_dotenv(env2, override=True)
     except ImportError:
         pass
 

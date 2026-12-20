@@ -24,7 +24,6 @@ def test_corrective_rag_pipeline():
         bm25_path=bm25_path,
         faiss_path=faiss_path,
         metadata_path=metadata_path,
-        embedding_model_name="all-MiniLM-L6-v2",
     )
     print("Pipeline successfully initialized.")
 

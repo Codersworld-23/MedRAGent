@@ -1,0 +1,46 @@
+{
+  "benchmark": "datasets\\subjective\\textbook_subjective_benchmark_v1_test.jsonl",
+  "question_count": 100,
+  "generator_model": "qwen2.5:7b",
+  "embedding_model": "nomic-embed-text:latest",
+  "top_k": 5,
+  "context_chars": 9000,
+  "temperature": 0.2,
+  "systems": {
+    "llm_only": {
+      "rows": 100,
+      "errors": 1,
+      "answer_coverage": 0.99,
+      "mean_latency_ms": 42107.621,
+      "citation_presence": 0.0,
+      "mean_reference_token_f1": 0.3244,
+      "retrieval_labeled_questions": 90,
+      "hit_rate": 0.0,
+      "recall_at_k": 0.0,
+      "precision_at_k": null,
+      "mrr": 0.0,
+      "ndcg_at_k": 0.0,
+      "abstention_rate": 0.0,
+      "correct_abstention_rate": 0.0,
+      "overanswering_rate_on_controls": 1.0
+    },
+    "hybrid": {
+      "rows": 100,
+      "errors": 1,
+      "answer_coverage": 1.0,
+      "mean_latency_ms": 18252.925,
+      "citation_presence": 0.95,
+      "mean_reference_token_f1": 0.4448,
+      "retrieval_labeled_questions": 90,
+      "hit_rate": 0.7556,
+      "recall_at_k": 0.7167,
+      "precision_at_k": 0.1556,
+      "mrr": 0.5993,
+      "ndcg_at_k": 0.6137,
+      "abstention_rate": 0.04,
+      "correct_abstention_rate": 0.3,
+      "overanswering_rate_on_controls": 0.7
+    }
+  },
+  "evaluation_note": "Reference token F1 is lexical diagnostic only; generated-answer clinical quality is not established by it."
+}

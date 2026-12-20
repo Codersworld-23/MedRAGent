@@ -485,6 +485,29 @@ html, body {
   outline: none;
 }
 
+.strategy-select {
+  align-self: stretch;
+  max-width: 170px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.45);
+  padding: 0 10px;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--text-primary);
+}
+
+.safety-toggle {
+  align-self: center;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.78rem;
+  color: var(--text-primary);
+  white-space: nowrap;
+  cursor: pointer;
+}
+
 .composer textarea:focus {
   background: rgba(255, 255, 255, 0.75);
   border-color: var(--accent);

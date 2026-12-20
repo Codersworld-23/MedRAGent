@@ -70,6 +70,17 @@
 
       <!-- Input Composer -->
       <form class="composer" id="queryForm">
+        <select id="strategySelect" class="strategy-select" title="Retrieval pipeline">
+          <option selected>Agentic Controller</option>
+          <option>Corrective RAG (CRAG)</option>
+          <option>Iterative RAG</option>
+          <option>Textbook-Hierarchical RAG</option>
+          <option>Hybrid RRF</option>
+        </select>
+        <label class="safety-toggle" title="Fact-check every sentence against the retrieved passages and remove unsupported ones">
+          <input type="checkbox" id="highSafety" />
+          <span>High-safety</span>
+        </label>
         <textarea
           id="questionInput"
           rows="2"
@@ -93,7 +104,7 @@
       <div class="trace-section">
         <div class="section-label">
           <span>Logs</span>
-          <span class="mini-tag" id="modelTag">all-MiniLM-L6-v2 · BM25 · CrossEncoder</span>
+          <span class="mini-tag" id="modelTag">BM25 · nomic-embed-text · bge-reranker · qwen2.5 7B</span>
         </div>
         <div class="log-feed" id="logFeed">
           <div class="log-placeholder">Waiting for query execution...</div>

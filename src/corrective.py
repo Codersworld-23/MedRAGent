@@ -5,10 +5,12 @@ Implements bounded self-correction over the full 18-textbook corpus:
 1. Initial Retrieval: Hybrid RRF (BM25 + Dense FAISS).
 2. Evidence Quality Evaluator: Grades retrieved chunks as CORRECT, AMBIGUOUS, or INCORRECT.
 3. Corrective Action:
-   - CORRECT (> 0.70 confidence): Proceed to direct grounded generation.
-   - AMBIGUOUS (0.35 - 0.70 confidence): Extract missing clinical entities, reformulate query,
+   - INCORRECT (cosine similarity of the closest corpus chunk < 0.74, calibrated on the dev
+     split): Safe clinical abstention to prevent hallucination.
+   - CORRECT (max single-chunk coverage of the question's content words >= 0.60): Proceed to
+     direct grounded generation.
+   - AMBIGUOUS (otherwise): Extract missing clinical entities, reformulate query,
      and execute max 1 bounded re-retrieval round. Merge and deduplicate evidence.
-   - INCORRECT (< 0.35 confidence): Safe clinical abstention to prevent hallucination.
 4. Final Grounded Generation: Produces SubjectiveResponse according to the project schema.
 5. Complete Audit Trail: Records trigger reasons, query evolution, and quality shifts.
 """
@@ -30,7 +32,7 @@ import numpy as np
 
 from src.bm25 import RetrievedChunk
 from src.embeddings import OllamaEmbeddingClient
-from src.subjective import SubjectiveResponse, build_subjective_prompt
+from src.subjective import SubjectiveResponse, run_subjective_question
 
 
 @dataclass(frozen=True)
@@ -76,7 +78,13 @@ class CorrectiveRAGPipeline:
         rrf_k: int = 60,
         bm25_weight: float = 0.3,
         dense_weight: float = 0.7,
+        similarity_threshold: float = 0.74,
+        use_llm_grader: bool = False,
     ) -> None:
+        if not -1.0 <= similarity_threshold <= 1.0:
+            raise ValueError("similarity_threshold must be a cosine similarity between -1 and 1")
+        self.similarity_threshold = similarity_threshold
+        self.use_llm_grader = use_llm_grader
         if rrf_k <= 0:
             raise ValueError("rrf_k must be positive")
         if bm25_weight < 0 or dense_weight < 0 or bm25_weight + dense_weight <= 0:
@@ -127,6 +135,24 @@ class CorrectiveRAGPipeline:
             self.embedding_model = SentenceTransformer(model_name, device="cpu")
         else:
             raise ValueError(f"Unsupported dense embedding backend: {meta.get('backend')}")
+
+    def _query_vector(self, query: str) -> np.ndarray:
+        if isinstance(self.embedding_model, OllamaEmbeddingClient):
+            q_vec = np.asarray(self.embedding_model.embed([query]), dtype=np.float32)
+        else:
+            q_vec = self.embedding_model.encode([query], convert_to_numpy=True, normalize_embeddings=False)
+        q_vec = np.asarray(q_vec, dtype=np.float32)
+        if q_vec.shape != (1, self.faiss_index.d):
+            raise ValueError(
+                f"Embedding dimension {q_vec.shape[-1]} does not match FAISS dimension {self.faiss_index.d}"
+            )
+        faiss.normalize_L2(q_vec)
+        return q_vec
+
+    def corpus_similarity(self, query: str) -> float:
+        """Cosine similarity between the question and its closest chunk in the whole corpus."""
+        scores, _ = self.faiss_index.search(self._query_vector(query), 1)
+        return float(scores[0][0])
 
     def hybrid_search(self, query: str, top_k: int = 5) -> list[RetrievedChunk]:
         """
@@ -215,8 +241,9 @@ class CorrectiveRAGPipeline:
                 missing_entities=["all"],
             )
 
-        # If an LLM client is available, use clinical evaluator prompt
-        if self.llm_client:
+        # Optional LLM evaluator (off by default: on the dev split the 3B grader wrongly
+        # rejected 31.7% of answerable questions while catching only 19/40 out-of-corpus controls).
+        if self.llm_client and self.use_llm_grader:
             evidence_sample = "\n\n".join(f"[{c.chunk_id}] {c.textbook_name}: {c.text[:250]}" for c in chunks[:3])
             eval_prompt = (
                 "You are an objective clinical retrieval evaluator. Evaluate whether the provided textbook "
@@ -272,12 +299,18 @@ class CorrectiveRAGPipeline:
         collective_coverage = len(covered_words) / max(1, len(content_words))
         missing = list(content_words - covered_words)
 
-        # 1. INCORRECT: Collective coverage is negligible (< 35%) -> Out of corpus
-        if collective_coverage < 0.35:
+        # 1. INCORRECT: nothing in the corpus is semantically close to the question -> out of corpus.
+        # Threshold calibrated on the dev split only: cosine < 0.74 declined 4.2% of answerable
+        # dev questions and caught 30/40 out-of-corpus controls.
+        similarity = self.corpus_similarity(query)
+        if similarity < self.similarity_threshold:
             return EvidenceGrade(
                 status="INCORRECT",
-                confidence=round(collective_coverage, 3),
-                reason=f"Negligible clinical concept coverage ({collective_coverage:.1%}). Question appears out-of-corpus.",
+                confidence=round(similarity, 3),
+                reason=(
+                    f"Closest textbook passage has similarity {similarity:.3f}, below the calibrated "
+                    f"threshold {self.similarity_threshold:.2f}. Question appears out-of-corpus."
+                ),
                 missing_entities=missing,
             )
 
@@ -400,32 +433,36 @@ class CorrectiveRAGPipeline:
             return response, audit
 
         # Step 3: Grounded Subjective Generation
-        latency = (time.perf_counter() - t0) * 1000
         citations = [c.chunk_id for c in final_chunks[:3]]
         evidence_status = "supported" if grade.status == "CORRECT" else "partial"
 
         # Generate answer with LLM if client is provided
         answer_text = ""
         limitations_text = ""
+        abstention_reason = None
+        generation_error = None
         if self.llm_client:
-            prompt = build_subjective_prompt(query, final_chunks)
-            try:
-                raw_resp = self.llm_client.generate(prompt)
-                m = re.search(r"\{.*\}", raw_resp, re.DOTALL)
-                if m:
-                    parsed = json.loads(m.group(0))
-                    answer_text = parsed.get("answer", "")
-                    evidence_status = parsed.get("evidence_status", evidence_status)
-                    citations = [cid for cid in parsed.get("citations", []) if cid in {c.chunk_id for c in final_chunks}]
-                    limitations_text = parsed.get("limitations", "")
-            except Exception:
-                pass
-
-        if not answer_text:
+            # Same schema-constrained generation and parser as every other MedRAGent system.
+            generated = run_subjective_question(
+                query,
+                method="hybrid",
+                retrieved=final_chunks,
+                client=self.llm_client,
+                model=model_name,
+                hybrid_threshold=0.0,
+            )
+            answer_text = generated.answer
+            evidence_status = generated.evidence_status
+            citations = generated.citations
+            limitations_text = generated.limitations
+            abstention_reason = generated.abstention_reason
+            generation_error = generated.error
+        else:
             # Concise synthesis of top evidence
             answer_text = f"Based on evidence from {final_chunks[0].textbook_name} ([{final_chunks[0].chunk_id}]): {final_chunks[0].text[:300]}..."
             limitations_text = "Automatic heuristic synthesis; LLM client omitted."
 
+        latency = (time.perf_counter() - t0) * 1000
         response = SubjectiveResponse(
             question=query,
             method="corrective_rag",
@@ -433,13 +470,13 @@ class CorrectiveRAGPipeline:
             evidence_status=evidence_status,
             citations=citations,
             limitations=limitations_text,
-            abstention_reason=None,
+            abstention_reason=abstention_reason,
             retrieved_chunk_ids=[c.chunk_id for c in final_chunks],
             retrieval_results=[c.as_dict() for c in final_chunks],
             latency_ms=round(latency, 2),
             model=model_name,
             raw_response=None,
-            error=None,
+            error=generation_error,
         )
 
         audit = CorrectiveAudit(

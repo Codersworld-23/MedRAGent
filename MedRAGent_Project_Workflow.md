@@ -8,10 +8,11 @@
 5. Tunes **retrieval fusion** and delivers an **interactive UI dashboard** for source inspection.
 
 > [!NOTE]
-> **Current Status (8 December 2026):**
-> **Phases A, B, and C are complete.** The 18-textbook corpus, dense FAISS + BM25 indexes, frozen 500-question subjective benchmark, subjective baseline results, and chunking/storage ablations are all finished.
-> **Phase D (Advanced Retrieval) is complete:** fusion/reranking ablation, frozen-test advanced-system evaluation, deterministic controller, and paired comparison report are recorded.
-> **Phase E (External Validation, Dashboard UI, Literature Table, Final Package) is complete (except full Ollama `--mode frozen` PubMedQA results):** PubMedQA `bm25` baseline (`phase_e/pubmedqa_bm25_summary.json`), Version 1 Glassmorphism UI (`ui/`), literature comparison (`phase_e/comparison_table.jsonl`), End-Sem PPTX (`phase_e/MedRAGent_EndSem_Defense_Group52.pptx`), and reproducibility report (`phase_e/FINAL_REPRODUCIBILITY_REPORT.md`) are committed; `--mode frozen` PubMedQA run is pending on an Ollama host.
+> **Current status (20 December 2026): core project phases are complete.**
+> - Phases 0, A, B, C and D are done.
+> - The latest evaluation is v4 on the frozen 100-question test split using RAGChecker. Iterative retrieval plus reranking reached claim F1 31.4 and Hit@5 0.811; details and caveats are in [results/RAGCHECKER_RESULTS_v4.md](results/RAGCHECKER_RESULTS_v4.md).
+> - Phase E is done except the optional PubMedQA `--mode frozen` LLM run.
+> - The repository-root deck `Major_Project_Group52_final.pptx.pptx` contains the v4 results; its table values were checked against the final evaluation reports.
 
 ---
 
@@ -39,12 +40,16 @@
         │
         ▼
 [Phase E: External Validation, Dashboard UI & Final Package] ✅ DONE
-   PubMedQA (`phase_e/`) │ Glassmorphism UI (`ui/`) │ Literature Table │ Final Repro
+   PubMedQA (`phase_e/`) │ Web UI (`ui/`) │ Literature Table │ Final Repro
+        │
+        ▼
+[Final evaluation (v4): RAGChecker + reranking] ✅ DONE
+   `experiments/results/v4/` │ `results/RAGCHECKER_RESULTS_v4.md`
 ```
 
 ---
 
-## 2. What Has Been Done So Far (Verified Results)
+## 2. Completed Work (Verified Results)
 
 ### ✅ Phase 0 — Objective MCQ Baseline (MedQA-US / DSM-5)
 - **Frozen Test Results (`experiments/results/test_frozen_2026-11-23/`):** 1,273 MedQA-US questions.
@@ -62,10 +67,8 @@
   - BM25: `indexes/full_textbooks/bm25_full_textbooks.pkl` (214.66 MB)
   - Dense FAISS: `indexes/full_textbooks_dense/dense_full_textbooks.faiss` (368.69 MB, 125,847 vectors, 768-dim `nomic-embed-text:latest`)
 - **Frozen Subjective Test (`experiments/results/subjective_baseline/test_frozen_2026-12-07/`):** 100 test questions, generator `llama3.2:latest`, top-k=5:
-  - **LLM-only:** Correctness `1.93/5`, Unsupported claim rate `0.81`
-  - **BM25:** Correctness `4.47/5`, Hit@5 `0.6556`, Unsupported claim rate `0.01`
-  - **Dense:** Correctness `3.96/5`, Hit@5 `0.6444`, Unsupported claim rate `0.18`
-  - **Hybrid RRF:** Correctness `4.04/5`, Hit@5 `0.7556`, Unsupported claim rate `0.17`
+  - **Retrieval Hit@5:** BM25 `0.6556`, Dense `0.6444`, Hybrid RRF with equal weights `0.7556`.
+  - **The LLM-judge correctness scores from this run are withdrawn.** 27 of the 100 BM25 answers were only a status word such as "supported", yet the judge still gave BM25 a mean of 4.47/5. The answer-format bug was fixed in `src/subjective.py` and all systems were re-run. See *Final evaluation (v4)* below.
 
 ### ✅ Phase C — Chunking, Storage & Indexing Optimization
 - **5 Chunking Variants (`datasets/chunk_variants/` & `indexes/chunk_variants_bm25/`):**
@@ -79,28 +82,55 @@
 
 ### ✅ Phase D — Advanced Retrieval
 - **D.1 Fusion/reranking ablation:** 360 dev questions; weighted RRF achieved Hit@5 `0.7167` and Recall@5 `0.6639`.
-- **D.2 Frozen subjective evaluation:** 100 test questions across iterative, corrective, textbook-hierarchical, and controller systems; detailed rows and metrics are in `experiments/results/phase_d/`.
+- **D.2 Frozen subjective evaluation:** The initial 100-question run compared iterative, corrective, textbook-hierarchical, and controller systems. Its retrieval metrics and lexical diagnostics are preserved in `experiments/results/phase_d/`; the later v3/v4 claim-level runs are summarized below.
 - **D.3 Controller:** Deterministic intent routing with evidence grading and a tested maximum of four retrieval calls.
-- **D.4 Unified comparison:** All eight systems are paired on the frozen question IDs in `experiments/results/phase_d/subjective_phase_d_comparison.json`.
+- **D.4 Unified comparison:** The initial eight-system comparison is in `experiments/results/phase_d/subjective_phase_d_comparison.json`. It is an earlier retrieval/lexical-metric report, not the final v4 RAGChecker comparison.
 
 ---
 
-## 3. What Needs To Be Done Next (Step-by-Step Commands)
-
-You can command me to execute any remaining step by name (e.g., *"Build Step E.2"*):
+## 3. Phase D–E Completion Record
 
 ### Phase D — Advanced Retrieval & Unified Evaluation ✅ DONE
 - **Step D.1 — Run Fusion & Reranking Ablation:** ✅ **DONE** (`experiments/analysis/step_d1_fusion_ablation.json`, 360 `dev` Qs). `rrf_weighted_0.3_0.7` achieved highest Hit@5 (`0.717`) and Recall@5 (`0.664`), while `rrf_equal_1.0_1.0` achieved highest MRR (`0.584`). Cross-encoder reranking (`ms-marco-MiniLM-L-6-v2`) did not beat RRF (`0.697` Hit@5, `5695.5 ms`).
-- **Step D.2 — Evaluate Iterative, Corrective & Hierarchical on 18-Textbook Subjective Benchmark:** ✅ **DONE** (`experiments/results/phase_d/step_d2_test_frozen_2026-12-08/step_d2_summary.json`, 100 frozen questions; 90 retrieval-labeled). Hit@5 / Recall@5 / MRR: iterative `0.644 / 0.606 / 0.509`, corrective `0.689 / 0.644 / 0.566`, textbook-hierarchical `0.644 / 0.611 / 0.539`. Faithfulness is a lexical citation-support diagnostic, not expert clinical judgment. Corrective abstained on `59%` of items and correctly abstained on `60%` of the 10 controls, so its abstention policy is conservative and needs calibration before clinical claims. The hierarchy is an explicit two-level textbook-parent strategy; the older RAPTOR prototype remains a single-DSM-5 experiment.
-  - Additional D.2 metrics (mean citation faithfulness / latency / abstention): iterative `0.704 / 9.87 s / 1%`; corrective `0.392 / 6.58 s / 59%`; textbook-hierarchical `0.735 / 4.89 s / 4%`; controller `0.577 / 10.20 s / 31%`. Full per-question audit JSONL files are generated beside the summary but remain gitignored; they include retrieved passage text.
+- **Step D.2 — Advanced retrieval evaluation:** ✅ **DONE** on the frozen 100-question set (90 retrieval-labeled). The initial iterative, corrective, textbook-hierarchical, and controller run is preserved in `experiments/results/phase_d/`; its lexical metrics are not the final claim-level results. The textbook hierarchy groups retrieved passages by textbook parent and is distinct from the archived single-DSM-5 RAPTOR prototype.
 - **Step D.3 — Implement Agent / Controller Routing (`src/controller.py`):** ✅ **DONE.** Deterministically classify factual, multi-hop, and clearly out-of-scope questions; route to hybrid, iterative, corrective, or abstain using evidence grading and a maximum of four retrieval calls per question (observed maximum: 4).
-- **Step D.4 — Unified Phase D Comparison Report:** ✅ **DONE** (`experiments/results/phase_d/subjective_phase_d_comparison.json`). It contains all four baselines plus advanced systems, paired on the same 100 test question IDs, with per-system metrics and matched-question deltas against hybrid. The D.1 dev ablation remains separate from the frozen-test comparison.
+- **Step D.4 — Unified Phase D Comparison Report:** ✅ **DONE** (`experiments/results/phase_d/subjective_phase_d_comparison.json`). This earlier eight-system report pairs systems on the same frozen questions. Its lexical/citation metrics should not be mixed with the later v4 RAGChecker scores.
 
 ### Phase E — External Validation, Dashboard UI & Final Package ✅ DONE
-- **Step E.1 — External Validation:** ✅ **DONE** (`phase_e/evaluate_pubmedqa.py`, `phase_e/pubmedqa_bm25_summary.json`). Evaluated 100 `qiaojin/PubMedQA (pqa_labeled)` questions on the 18-textbook BM25 index (`bm25` no-LLM mode: `0.37` decision accuracy, `0.2948` macro-F1, `0.9967` lexical faithfulness, `941.9 ms` latency; `--mode frozen` ready for Ollama hosts).
-- **Step E.2 — Build Interactive Dashboard UI (`ui/`):** ✅ **DONE** (`ui/server.py`, `ui/static/`). FastAPI + Botanical Glassmorphism 3-column UI with conversation history, fixed Agentic CRAG across all 18 textbooks, high-visibility `Show Background Process` toggle, live SSE bullet logs, retrieved passage viewer, and JSON audit export.
-- **Step E.3 — Literature Comparison Table:** ✅ **DONE** (`phase_e/comparison_table.jsonl`, `phase_e/comparison_summary.md`). Compares MedRAGent Phase D & PubMedQA results alongside published MedRAG/MIRAGE (2024), i-MedRAG (2024), Self-BioRAG (2024), and CRAG (2024) baselines.
-- **Step E.4 — Final Reproducibility Package:** ✅ **DONE** (`requirements.txt`, `phase_e/FINAL_REPRODUCIBILITY_REPORT.md`). Pinned dependency versions, verified test suite (`12 passed`), and exact run commands.
+- **Step E.1 — External Validation:** ✅ **DONE** (`phase_e/evaluate_pubmedqa.py`, `phase_e/pubmedqa_bm25_summary.json`). Evaluated 100 `qiaojin/PubMedQA (pqa_labeled)` questions on the 18-textbook BM25 index in no-LLM mode (`0.37` decision accuracy, `0.2948` macro-F1, `0.9967` lexical faithfulness, `941.9 ms` latency). The optional Ollama `--mode frozen` run has not been completed.
+- **Step E.2 — Build Interactive Dashboard UI (`ui/`):** ✅ **DONE** (`ui/server.py`, `ui/static/`).
+  - FastAPI and server-sent events, using the same pipelines as the evaluation (`src/systems.py`).
+  - Five selectable strategies: Agentic Controller (the default), CRAG, Iterative, Textbook-Hierarchical and Hybrid RRF.
+  - A live log of the real retrieval steps.
+  - An optional High-safety switch that fact-checks every answer sentence (`src/verify.py`).
+  - Each answer shows its evidence status, citations, the books used and the latency, and offers a JSON audit download.
+  - The server loads in the background and checks that Ollama is available.
+- **Step E.3 — Literature Comparison Table:** ✅ **DONE** (`phase_e/comparison_table.jsonl`, `phase_e/comparison_summary.md`).
+  - Compares the MedRAGent results with published MedRAG/MIRAGE, i-MedRAG, Self-BioRAG and CRAG.
+  - Also compares them with the RAGChecker paper's BioASQ numbers.
+- **Step E.4 — Reproducibility:** ✅ **DONE.** Dependencies are pinned in `requirements.txt`; reproduction commands are in `README.md`. The verified test suite reports **78 passed**.
+
+### Final evaluation (v4): RAGChecker with reranking ✅ DONE
+- The final claim-level comparison used the frozen test set: 100 questions (90 answerable from the textbooks and 10 out-of-corpus controls). The main v4 run used `qwen2.5:7b` with `BAAI/bge-reranker-base`; BM25 with `llama3.1:8b` reproduces the RAGChecker paper's setup on the same questions.
+- Outputs and per-question scores are in `experiments/results/v4/`; aggregate tables and paired statistics are in `results/RAGCHECKER_RESULTS_v4.md` and `results/ragchecker_v4_summary.json`.
+- Claims are extracted locally with `llama3.2` and checked by a DeBERTa-v3 NLI model. The same checker is used for project systems and the BM25 paper-setup reproduction. Published-paper rows, where included for context, use a different dataset/checker and are not directly comparable.
+- Claim F1 / faithfulness / hallucination (percent; RAGChecker metrics):
+
+  | System | F1 | Faithfulness | Hallucination | Correctly declined controls |
+  |---|---:|---:|---:|---:|
+  | LLM-only | 17.8 | 0.0 | 82.3 | 0/10 |
+  | BM25 + Llama 3.1 8B (paper setup) | 25.6 | 63.6 | 27.9 | 1/10 |
+  | Hybrid RRF | 29.4 | 61.5 | 29.3 | 3/10 |
+  | **Iterative + reranker** | **31.4** | 65.6 | 24.9 | 1/10 |
+  | Corrective RAG + reranker | 25.9 | **69.1** | **23.4** | **8/10** |
+  | Agentic controller + reranker | 28.3 | 67.3 | 24.7 | 7/10 |
+  | *Iterative + fact-check* | 16.1 | 80.1 | 14.6 | 6/10 |
+  | *Corrective + fact-check* | 11.7 | 84.8 | 11.9 | 8/10 |
+- Iterative RAG achieved the highest claim F1 among the final local systems. All four retrieval systems in the v4 primary comparison significantly beat LLM-only on F1 (Holm-corrected p ≤ 0.011).
+- Corrective RAG and the controller declined 8/10 and 7/10 out-of-corpus controls, respectively; each abstained on 6.7% of answerable questions. The optional fact-check substantially reduces hallucination but also lowers recall.
+- The reranker increased dev Hit@5 from `0.717` to `0.792`; the final advanced systems reached test Hit@5 up to `0.811`. Calibration used the 400-question dev split; it was not pooled into the frozen-test results.
+- BM25, dense, and textbook-hierarchical results from v3 use an earlier generator/configuration and are not mixed into the v4 table. See `results/RAGCHECKER_RESULTS.md` for the v3 historical report.
+- Limitation: this is a small research evaluation, not clinical validation; lexical faithfulness is a diagnostic rather than clinician review.
 
 ---
 
@@ -113,22 +143,21 @@ You can command me to execute any remaining step by name (e.g., *"Build Step E.2
 | `src/bm25.py` | BM25 lexical index builder, persistence, and search. |
 | `src/dense.py` | Dense FAISS index builder, persistence, and cosine search. |
 | `src/embeddings.py` | Embedding model wrappers (`nomic-embed-text`, etc.). |
-| `src/hybrid.py` | Reciprocal Rank Fusion (RRF) combining BM25 + Dense. |
+| `src/hybrid.py` | Reciprocal Rank Fusion (RRF) combining BM25 + Dense (equal weights in the baseline; 0.3/0.7 inside the advanced pipelines). |
 | `src/reranker.py` | Cross-encoder reranking for retrieved candidates. |
 | `src/iterative.py` | Multi-round iterative retrieval with query refinement & RRF. |
-| `src/corrective.py` | Corrective RAG (evidence quality check + 1-retry / abstention). |
+| `src/corrective.py` | Corrective RAG: declines below dense similarity 0.74, accepts at coverage ≥ 0.60, otherwise one re-retrieval. |
+| `src/verify.py` | High-safety fact-check: keeps only answer sentences an NLI model finds supported by the passages. |
 | `src/chunking.py` | Chunking strategies (fixed, sentence-aware, parent-child). |
 | `src/scope.py` | Scope detection and out-of-corpus filtering. |
 | `src/subjective.py` | Structured subjective response contract (answer, citations, evidence_status, abstention). |
 | `src/subjective_benchmark.py` | Subjective benchmark schema & validation. |
 | `src/llm_only.py` | Baseline LLM-only generator (no retrieval). |
+| `src/controller.py` | Agentic controller: classifies the question, routes it, grades the evidence; at most 4 retrieval calls. |
+| `src/systems.py` | Builds the advanced pipelines; shared by the evaluation script and the web UI. |
 
-### Standalone Research Prototypes
-| Folder | Purpose |
-|---|---|
-| `iterative_retrival/` | Original DSM-5 iterative RAG prototype (`medx_retrieval.py`, `medx_eval.py`, `medx_llm.py`). |
-| `hierarchical/` | RAPTOR-style hierarchical tree parser & evaluation (`hierarchy_parser.py`, `hierarchical_retrieval_eval.py`, `run_track_a_benchmark.py`). |
-| `corrective/` | Paper-faithful CRAG implementation (`corrective_rag.py`, `test_corrective_paper.py`). |
+### Archived prototypes
+The mid-semester standalone prototypes (`iterative_retrival/`, `hierarchical/`, `corrective/`) were removed. The current implementations in `src/` supersede them. Their result summaries are kept in `experiments/archive/midsem_prototypes/`.
 
 ### Key Scripts (`scripts/`)
 | Script | Purpose |
@@ -141,12 +170,18 @@ You can command me to execute any remaining step by name (e.g., *"Build Step E.2
 | `benchmark_retrieval_storage.py` / `benchmark_textbook_filter.py` | Benchmarks FAISS vs BM25 latency/memory and textbook metadata filtering. |
 | `run_step_d1_fusion.py` | Runs fusion & reranking ablations (Phase D.1). |
 | `evaluate_all_systems_subjective.py` | Unified evaluation of all retrieval systems on the subjective benchmark. |
+| `evaluate_advanced_subjective.py` | Runs iterative, corrective, hierarchical and controller on a benchmark split. |
+| `apply_answer_verification.py` | Applies the high-safety fact-check to finished answers. |
+| `collect_dev_grading_features.py` | Collects dev-split evidence features used to calibrate the CRAG decline rule. |
 
 ### Evaluation & Data Folders
 | Folder | Purpose |
 |---|---|
-| `evaluations/` | Common evaluation metrics (`retrieval_metrics.py`, `statistical_tests.py`, `common_evaluation.py`). |
+| `evaluations/` | `ragchecker_eval.py` (RAGChecker metrics), `common_evaluation.py` (retrieval metrics), `statistical_tests.py`, `compare_reports.py`. |
+| `results/` | Final v4 RAGChecker results, paired comparison, and archived v3/v2 summaries. |
+| `phase_e/` | PubMedQA check, figure and deck generators, and literature comparison. |
+| `ui/` | Web app (`server.py`, `static/`). |
 | `datasets/` | Raw textbooks, MedQA, BioASQ, `chunk_variants/`, and `subjective/` benchmarks. |
 | `indexes/` | Persisted BM25 (`full_textbooks/`, `chunk_variants_bm25/`) and FAISS (`full_textbooks_dense/`) indexes. |
-| `experiments/` | All frozen results (`results/`), analysis JSONs (`analysis/`), manifests (`manifests/`), and publication artifacts (`publication/`). |
+| `experiments/` | Frozen results and analysis (`results/`, `analysis/`), manifests (`manifests/`), versioned v2–v4 outputs, and archived prototype summaries (`archive/`). |
 | `tests/` | Unit tests for retrieval, chunking, corrective RAG, scope, and benchmark validation. |

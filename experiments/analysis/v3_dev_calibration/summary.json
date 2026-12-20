@@ -1,0 +1,97 @@
+{
+  "split": "dev (400 questions: 360 answerable, 40 out-of-corpus controls); the test split was not used",
+  "decline_rules": {
+    "llm_grader_llama3.2 (v2 behaviour)": {
+      "answerable_declined_pct": 31.7,
+      "controls_caught": "19/40"
+    },
+    "lexical_collective_coverage<0.35": {
+      "answerable_declined_pct": 2.2,
+      "controls_caught": "9/40"
+    },
+    "dense_top_cosine<0.7": {
+      "answerable_declined_pct": 0.3,
+      "controls_caught": "19/40"
+    },
+    "dense_top_cosine<0.72": {
+      "answerable_declined_pct": 1.1,
+      "controls_caught": "26/40"
+    },
+    "dense_top_cosine<0.73": {
+      "answerable_declined_pct": 1.7,
+      "controls_caught": "28/40"
+    },
+    "dense_top_cosine<0.74": {
+      "answerable_declined_pct": 4.2,
+      "controls_caught": "30/40"
+    },
+    "dense_top_cosine<0.76": {
+      "answerable_declined_pct": 10.0,
+      "controls_caught": "32/40"
+    },
+    "bm25_top<50 (REJECTED: length artifact)": {
+      "answerable_declined_pct": 5.0,
+      "controls_caught": "40/40"
+    }
+  },
+  "chosen": "dense_top_cosine<0.74",
+  "note_length_artifact": "Controls are short (median 8 words vs 28). BM25 scores grow with query length, so BM25 separation disappears after length normalisation and was not used. Dense similarity still separates length-matched subsets: answerable questions with <=16 words have median 0.807, controls with >=8 words median 0.715.",
+  "prompt_ab_test_30_dev_questions_hybrid": {
+    "current_prompt": {
+      "f1": 28.0,
+      "precision": 27.6,
+      "recall": 41.8,
+      "faithfulness": 59.7,
+      "hallucination": 33.9,
+      "context_utilization": 66.2,
+      "declined": 0
+    },
+    "tightened_prompt (REJECTED)": {
+      "f1": 23.9,
+      "precision": 31.1,
+      "recall": 35.4,
+      "faithfulness": 60.5,
+      "hallucination": 29.3,
+      "context_utilization": 50.9,
+      "declined": 0
+    }
+  },
+  "answer_verification_30_dev_questions_hybrid": {
+    "none": {
+      "f1": 28.0,
+      "precision": 27.6,
+      "recall": 41.8,
+      "faithfulness": 59.7,
+      "hallucination": 33.9,
+      "context_utilization": 66.2,
+      "declined": 0
+    },
+    "threshold_0.4_decline_if_empty (adopted as high-safety mode)": {
+      "f1": 19.9,
+      "precision": 35.9,
+      "recall": 25.3,
+      "faithfulness": 88.8,
+      "hallucination": 7.6,
+      "context_utilization": 46.1,
+      "declined": 9
+    },
+    "threshold_0.4_keep_best_sentence": {
+      "f1": 23.8,
+      "precision": 33.4,
+      "recall": 28.7,
+      "faithfulness": 71.7,
+      "hallucination": 21.3,
+      "context_utilization": 55.4,
+      "declined": 0
+    },
+    "threshold_0.4_keep_original_if_empty": {
+      "f1": 25.3,
+      "precision": 30.5,
+      "recall": 33.7,
+      "faithfulness": 67.9,
+      "hallucination": 26.0,
+      "context_utilization": 57.4,
+      "declined": 0
+    }
+  }
+}

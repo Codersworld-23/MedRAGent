@@ -32,8 +32,8 @@ def render_retrieval_equations() -> None:
         (r"$\mathbf{1.\ BM25Okapi:}\ \mathrm{BM25}(q, d) = \sum_{t \in q} \mathrm{IDF}(t) \cdot \frac{f(t, d)\,(k_1 + 1)}{f(t, d) + k_1 \left(1 - b + b\,\frac{|d|}{\mathrm{avgdl}}\right)}$", 0.86),
         (r"$\mathbf{2.\ Cosine\ (FAISS\ IndexFlatIP):}\ \mathrm{sim}_{\cos}(\mathbf{q}, \mathbf{d}) = \frac{\mathbf{E}(q) \cdot \mathbf{E}(d)}{\|\mathbf{E}(q)\|_2\,\|\mathbf{E}(d)\|_2}$", 0.65),
         (r"$\mathbf{3.\ Weighted\ RRF\ (}k=60\mathbf{):}\ \mathrm{RRF}(d) = \frac{0.3}{60 + r_{\mathrm{BM25}}(d)} + \frac{0.7}{60 + r_{\mathrm{Dense}}(d)}$", 0.44),
-        (r"$\mathbf{4.\ 2\text{-}Level\ Hierarchy:}\ S_{\mathrm{book}}(B) = \sum_{d \in B \cap C_{100}} \frac{1}{60 + r_{\mathrm{hybrid}}(d)}\ (\mathrm{top\text{-}2\ books})$", 0.24),
-        (r"$\mathbf{5.\ CRAG:}\ c > 0.70 \Rightarrow \mathrm{CORRECT}\ \mid\ 0.35 \leq c \leq 0.70 \Rightarrow \mathrm{REWRITE}\ \mid\ c < 0.35 \Rightarrow \mathrm{ABSTAIN}$", 0.06),
+        (r"$\mathbf{4.\ 2\text{-}Level\ Hierarchy:}\ S_{\mathrm{book}}(B) = \sum_{d \in B \cap C_{100}} \frac{1}{r_{\mathrm{hybrid}}(d)}\ (\mathrm{top\text{-}2\ books})$", 0.24),
+        (r"$\mathbf{5.\ CRAG:}\ s_{\max} < 0.74 \Rightarrow \mathrm{ABSTAIN}\ \mid\ c_{\max} \geq 0.60 \Rightarrow \mathrm{CORRECT}\ \mid\ \mathrm{otherwise\ one\ re\text{-}retrieval}$", 0.06),
     ]
     for tex, y in lines:
         ax.text(0.01, y, tex, fontsize=11.5, color="#111827", va="center", ha="left", transform=ax.transAxes)
@@ -67,12 +67,12 @@ def render_comparison_chart() -> None:
     hit5 = [0.0000, 0.6556, 0.6444, 0.7556, 0.6889, 0.6444, 0.6444, 0.6444]
     recall5 = [0.0000, 0.6222, 0.6056, 0.7167, 0.6444, 0.6111, 0.6056, 0.6056]
     mrr = [0.0000, 0.5717, 0.5124, 0.5993, 0.5661, 0.5389, 0.5085, 0.5356]
-    faith = [0.0000, 0.6593, 0.6942, 0.6758, 0.3919, 0.7350, 0.7042, 0.5767]
+    faith = [0.0000, 0.9325, 0.9188, 0.9324, 0.8256, 0.9432, 0.9241, 0.8303]
 
     x = np.arange(len(systems))
     w = 0.20
 
-    fig, ax = plt.subplots(figsize=(8.8, 3.5), dpi=300)
+    fig, ax = plt.subplots(figsize=(11.6, 3.45), dpi=300)
     fig.patch.set_facecolor("#FFFFFF")
     ax.set_facecolor("#FFFFFF")
 
@@ -81,7 +81,8 @@ def render_comparison_chart() -> None:
     ax.bar(x + 0.5 * w, mrr, w, label="MRR", color=TEAL)
     b4 = ax.bar(x + 1.5 * w, faith, w, label="Lex. Faithfulness", color=AMBER)
 
-    ax.set_ylim(0, 0.94)
+    ax.set_ylim(0, 1.22)
+    ax.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0])
     ax.set_xticks(x)
     ax.set_xticklabels(systems, fontsize=9.5, fontweight="bold")
     ax.tick_params(axis="y", labelsize=9.5)
@@ -104,45 +105,46 @@ def render_comparison_chart() -> None:
 
 
 def render_tradeoff_chart() -> None:
-    systems = ["Hybrid RRF\n(0.3:0.7)", "Hierarchical\n(2-Level)", "Corrective\n(CRAG)", "Iterative\nRAG", "Agentic\nController"]
-    hit5 = [0.7556, 0.6444, 0.6889, 0.6444, 0.6444]
-    abstention = [0.01, 0.04, 0.59, 0.01, 0.31]
-    latency_s = [4.97, 4.89, 6.58, 9.87, 10.20]
+    """RAGChecker claim-level results on the 90 answerable frozen test questions (v3 outputs)."""
+    systems = ["LLM-only", "BM25", "Dense", "Hybrid RRF", "Iterative", "Corrective", "Hierarchical", "Agentic Ctrl", "Iterative +\nfact-check"]
+    f1 = [17.8, 26.6, 26.3, 27.7, 28.5, 27.2, 24.6, 22.7, 17.6]
+    faith = [0.0, 59.2, 64.2, 62.9, 66.1, 68.5, 61.7, 61.8, 85.7]
+    hallu = [80.9, 29.3, 25.5, 28.3, 24.4, 23.6, 29.8, 28.8, 9.8]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(8.8, 3.5), dpi=300)
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.6, 3.3), dpi=300, gridspec_kw={"width_ratios": [1.35, 1]})
     fig.patch.set_facecolor("#FFFFFF")
 
     y = np.arange(len(systems))
-    h = 0.34
-    ax1.barh(y - h / 2, hit5, h, label="Hit@5", color=NAVY)
-    ax1.barh(y + h / 2, abstention, h, label="Abstention Rate", color=AMBER)
+    h = 0.38
+    ax1.barh(y - h / 2, f1, h, label="Claim F1", color=NAVY)
+    ax1.barh(y + h / 2, faith, h, label="Faithfulness", color=TEAL)
     ax1.set_yticks(y)
     ax1.set_yticklabels(systems, fontsize=9.5, fontweight="bold")
-    ax1.set_xlim(0, 0.96)
+    ax1.set_xlim(0, 92)
     ax1.tick_params(axis="x", labelsize=9)
     ax1.invert_yaxis()
-    ax1.set_title("Hit@5 vs. Abstention Rate", fontsize=11, fontweight="bold", color=NAVY, pad=22)
+    ax1.set_title("Claim F1 and Faithfulness (%)", fontsize=11, fontweight="bold", color=NAVY, pad=22)
     ax1.grid(axis="x", linestyle="--", alpha=0.35)
     ax1.spines["top"].set_visible(False)
     ax1.spines["right"].set_visible(False)
     ax1.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=2, fontsize=9)
-    for i, (v1, v2) in enumerate(zip(hit5, abstention)):
-        ax1.text(v1 + 0.015, i - h / 2, f"{v1:.3f}", va="center", fontsize=8.5, fontweight="bold", color=NAVY)
-        ax1.text(v2 + 0.015, i + h / 2, f"{v2:.2f}", va="center", fontsize=8.5, fontweight="bold", color=AMBER)
+    for i, (v1, v2) in enumerate(zip(f1, faith)):
+        ax1.text(v1 + 1.0, i - h / 2, f"{v1:.1f}", va="center", fontsize=8, fontweight="bold", color=NAVY)
+        ax1.text(v2 + 1.0, i + h / 2, f"{v2:.1f}", va="center", fontsize=8, fontweight="bold", color=TEAL)
 
-    bars = ax2.barh(y, latency_s, 0.48, color=[NAVY, EMERALD, TEAL, SLATE, "#334155"])
+    colors = [AMBER] + [SLATE] * 7 + [EMERALD]
+    bars = ax2.barh(y, hallu, 0.55, color=colors)
     ax2.set_yticks(y)
     ax2.set_yticklabels([""] * len(systems))
-    ax2.set_xlim(0, 12.6)
+    ax2.set_xlim(0, 95)
     ax2.tick_params(axis="x", labelsize=9)
     ax2.invert_yaxis()
-    ax2.set_xlabel("Mean Latency (s / query)", fontsize=9.5, fontweight="bold", color=NAVY)
-    ax2.set_title("End-to-End Query Latency", fontsize=11, fontweight="bold", color=NAVY, pad=22)
+    ax2.set_title("Hallucination (%, lower is better)", fontsize=11, fontweight="bold", color=NAVY, pad=22)
     ax2.grid(axis="x", linestyle="--", alpha=0.35)
     ax2.spines["top"].set_visible(False)
     ax2.spines["right"].set_visible(False)
-    for bar, val in zip(bars, latency_s):
-        ax2.text(val + 0.2, bar.get_y() + bar.get_height() / 2, f"{val:.2f} s", va="center", fontsize=8.5, fontweight="bold", color="#1E293B")
+    for bar, val in zip(bars, hallu):
+        ax2.text(val + 1.2, bar.get_y() + bar.get_height() / 2, f"{val:.1f}", va="center", fontsize=8.5, fontweight="bold", color="#1E293B")
 
     fig.tight_layout(pad=0.45)
     fig.savefig(ASSETS / "chart_tradeoff.png", dpi=300, facecolor="#FFFFFF")
@@ -191,7 +193,7 @@ def render_architecture_diagram() -> None:
     arrow(5.92, 2.40, 6.54, 3.28)
     arrow(5.92, 2.15, 6.54, 2.08, "multi_hop", lx=6.22, ly=1.90)
 
-    box(9.55, 2.80, 2.25, 1.05, "CRAG Evidence Gate", ">0.70 Pass | <0.35 Stop", fc="#18432E", ec=EMERALD, tc="#FFFFFF", sc="#D1FAE5")
+    box(9.55, 2.80, 2.25, 1.05, "CRAG Evidence Gate", "sim<0.74 Stop | cov>=0.60 Pass", fc="#18432E", ec=EMERALD, tc="#FFFFFF", sc="#D1FAE5")
     arrow(9.10, 4.45, 9.50, 3.55)
     arrow(9.10, 3.28, 9.50, 3.32)
     arrow(9.10, 2.08, 9.50, 3.10)

@@ -73,8 +73,12 @@ def build_subjective_prompt(
         "\"limitations\":\"...\","
         "\"abstention_reason\":\"... or null\""
         "}\n"
-        "Use evidence_status=abstained if the passages do not support a reliable "
-        "answer. Citations must contain only allowed chunk IDs."
+        "The \"answer\" field must always be a complete answer of two to four "
+        "full sentences written from the passages; never put a status word such "
+        "as supported or unsupported in it. Use evidence_status=partial when the "
+        "passages cover only part of the question. Use evidence_status=abstained "
+        "only if the passages do not support a reliable answer, and then say so in "
+        "the answer field. Citations must contain only allowed chunk IDs."
     )
 
 
@@ -187,6 +191,8 @@ def parse_subjective_response(
         limitations = decoded.get("limitations")
         abstention_reason = decoded.get("abstention_reason")
         if not isinstance(answer, str) or not answer.strip():
+            continue
+        if answer.strip().strip(".").lower() in EVIDENCE_STATUSES:
             continue
         if status not in EVIDENCE_STATUSES:
             continue

@@ -1,0 +1,46 @@
+{
+  "benchmark": "datasets\\subjective\\textbook_subjective_benchmark_v1_test.jsonl",
+  "question_count": 100,
+  "generator_model": "llama3.2:latest",
+  "embedding_model": "nomic-embed-text:latest",
+  "top_k": 5,
+  "systems": {
+    "corrective": {
+      "rows": 100,
+      "errors": 1,
+      "labeled_questions": 90,
+      "mean_hit_at_5": 0.6889,
+      "mean_recall_at_5": 0.6444,
+      "mean_mrr": 0.5661,
+      "mean_latency_ms": 6833.121,
+      "mean_citation_faithfulness": 0.8256,
+      "abstention_rate": 0.14,
+      "expected_abstention_questions": 10,
+      "correct_abstention_rate": 0.7,
+      "overanswering_rate_on_controls": 0.3,
+      "mean_reference_token_f1": 0.3643
+    },
+    "controller": {
+      "rows": 100,
+      "errors": 2,
+      "labeled_questions": 90,
+      "mean_hit_at_5": 0.6444,
+      "mean_recall_at_5": 0.6056,
+      "mean_mrr": 0.5356,
+      "mean_latency_ms": 9724.228,
+      "mean_citation_faithfulness": 0.8303,
+      "abstention_rate": 0.15,
+      "expected_abstention_questions": 10,
+      "correct_abstention_rate": 0.7,
+      "overanswering_rate_on_controls": 0.3,
+      "mean_reference_token_f1": 0.3456
+    }
+  },
+  "methodology": {
+    "hybrid_fusion": "RRF with BM25 weight 0.3, dense weight 0.7, k=60",
+    "controller_budget": "Four retrieval operations maximum per question; evidence grading and final answer generation requests are separate model calls.",
+    "hierarchical": "Two-level textbook hierarchy: retrieve 100 hybrid candidates, rank textbook parents by reciprocal candidate rank, then retain top-k chunks from the two leading textbooks. This is distinct from the legacy single-textbook RAPTOR prototype.",
+    "faithfulness": "Lexical citation-support diagnostic; not a clinical-quality or expert faithfulness judgment.",
+    "reference_token_f1": "Lexical diagnostic only; not clinical correctness."
+  }
+}

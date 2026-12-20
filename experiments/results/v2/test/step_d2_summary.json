@@ -1,0 +1,76 @@
+{
+  "benchmark": "datasets\\subjective\\textbook_subjective_benchmark_v1_test.jsonl",
+  "question_count": 100,
+  "generator_model": "llama3.2:latest",
+  "embedding_model": "nomic-embed-text:latest",
+  "top_k": 5,
+  "systems": {
+    "iterative": {
+      "rows": 100,
+      "errors": 0,
+      "labeled_questions": 90,
+      "mean_hit_at_5": 0.6444,
+      "mean_recall_at_5": 0.6056,
+      "mean_mrr": 0.5085,
+      "mean_latency_ms": 18817.652,
+      "mean_citation_faithfulness": 0.9241,
+      "abstention_rate": 0.02,
+      "expected_abstention_questions": 10,
+      "correct_abstention_rate": 0.0,
+      "overanswering_rate_on_controls": 1.0,
+      "mean_reference_token_f1": 0.3925
+    },
+    "corrective": {
+      "rows": 100,
+      "errors": 0,
+      "labeled_questions": 90,
+      "mean_hit_at_5": 0.6889,
+      "mean_recall_at_5": 0.6444,
+      "mean_mrr": 0.5661,
+      "mean_latency_ms": 18773.518,
+      "mean_citation_faithfulness": 0.5875,
+      "abstention_rate": 0.4,
+      "expected_abstention_questions": 10,
+      "correct_abstention_rate": 0.4,
+      "overanswering_rate_on_controls": 0.6,
+      "mean_reference_token_f1": 0.2486
+    },
+    "hierarchical": {
+      "rows": 100,
+      "errors": 2,
+      "labeled_questions": 90,
+      "mean_hit_at_5": 0.6444,
+      "mean_recall_at_5": 0.6111,
+      "mean_mrr": 0.5389,
+      "mean_latency_ms": 21623.339,
+      "mean_citation_faithfulness": 0.9432,
+      "abstention_rate": 0.02,
+      "expected_abstention_questions": 10,
+      "correct_abstention_rate": 0.0,
+      "overanswering_rate_on_controls": 1.0,
+      "mean_reference_token_f1": 0.3866
+    },
+    "controller": {
+      "rows": 100,
+      "errors": 0,
+      "labeled_questions": 90,
+      "mean_hit_at_5": 0.6444,
+      "mean_recall_at_5": 0.6056,
+      "mean_mrr": 0.5356,
+      "mean_latency_ms": 15044.649,
+      "mean_citation_faithfulness": 0.6786,
+      "abstention_rate": 0.29,
+      "expected_abstention_questions": 10,
+      "correct_abstention_rate": 0.3,
+      "overanswering_rate_on_controls": 0.7,
+      "mean_reference_token_f1": 0.2876
+    }
+  },
+  "methodology": {
+    "hybrid_fusion": "RRF with BM25 weight 0.3, dense weight 0.7, k=60",
+    "controller_budget": "Four retrieval operations maximum per question; evidence grading and final answer generation requests are separate model calls.",
+    "hierarchical": "Two-level textbook hierarchy: retrieve 100 hybrid candidates, rank textbook parents by reciprocal candidate rank, then retain top-k chunks from the two leading textbooks. This is distinct from the legacy single-textbook RAPTOR prototype.",
+    "faithfulness": "Lexical citation-support diagnostic; not a clinical-quality or expert faithfulness judgment.",
+    "reference_token_f1": "Lexical diagnostic only; not clinical correctness."
+  }
+}

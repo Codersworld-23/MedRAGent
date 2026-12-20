@@ -116,6 +116,10 @@ chroma.sqlite3
 !/experiments/results/phase_d/step_d2_test_frozen_2026-12-08/
 /experiments/results/phase_d/step_d2_test_frozen_2026-12-08/*
 !/experiments/results/phase_d/step_d2_test_frozen_2026-12-08/step_d2_summary.json
+# Final (v2) test-split outputs and RAGChecker scores behind results/
+!/experiments/results/v2/
+!/experiments/results/v3/
+!/experiments/results/v4/
 
 
 # Generated analysis
@@ -129,6 +133,7 @@ chroma.sqlite3
 !/experiments/analysis/step_d1_fusion_ablation.json
 !/experiments/analysis/storage_backend_ablation.json
 !/experiments/analysis/textbook_filter_demo.json
+!/experiments/analysis/v3_dev_calibration/
 
 
 # Experiment logs

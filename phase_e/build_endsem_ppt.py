@@ -1,4 +1,4 @@
-"""Build the formal 18-slide Times New Roman End-Sem Defense PPTX with equations, charts, and UI screenshot."""
+"""Build the formal 19-slide Times New Roman End-Sem Defense PPTX with equations, charts, and UI screenshot."""
 
 from __future__ import annotations
 
@@ -66,7 +66,7 @@ def add_header(slide, eyebrow: str, title: str) -> None:
     r_t.font.color.rgb = WHITE
 
 
-def add_footer(slide, slide_num: int, total: int = 18) -> None:
+def add_footer(slide, slide_num: int, total: int = 19) -> None:
     add_rect(slide, 0.55, 7.04, 12.23, 0.015, BORDER)
     tb_l = slide.shapes.add_textbox(Inches(0.55), Inches(7.08), Inches(9.5), Inches(0.3))
     p_l = tb_l.text_frame.paragraphs[0]
@@ -197,7 +197,7 @@ def build_deck(out_path: Path) -> None:
     p1 = tf.paragraphs[0]
     p1.alignment = PP_ALIGN.CENTER
     r1 = p1.add_run()
-    r1.text = "MedX.ai — MedRAGent"
+    r1.text = "MedX.ai — RAG Based Expert Medical Tool"
     r1.font.name = FONT
     r1.font.size = Pt(40)
     r1.font.bold = True
@@ -207,7 +207,7 @@ def build_deck(out_path: Path) -> None:
     p2.alignment = PP_ALIGN.CENTER
     p2.space_before = Pt(8)
     r2 = p2.add_run()
-    r2.text = "Hierarchical, Corrective & Agentic Retrieval for 18-Textbook Medical Question Answering"
+    r2.text = "Hierarchical, Corrective & Agentic Retrieval over 18 Medical Textbooks"
     r2.font.name = FONT
     r2.font.size = Pt(20)
     r2.font.bold = True
@@ -252,7 +252,7 @@ def build_deck(out_path: Path) -> None:
     p_sub = tb_sub.text_frame.paragraphs[0]
     p_sub.alignment = PP_ALIGN.CENTER
     r_sub = p_sub.add_run()
-    r_sub.text = "18 Core MBBS Textbooks (125,847 Chunks) · Frozen 500-Q Benchmark · External PubMedQA Validation · Live Trace UI"
+    r_sub.text = "18 Core MBBS Textbooks (125,847 Chunks) · Frozen 500-Q Benchmark · RAGChecker Evaluation · Live Agentic UI"
     r_sub.font.name = FONT
     r_sub.font.size = Pt(13)
     r_sub.font.italic = True
@@ -274,8 +274,8 @@ def build_deck(out_path: Path) -> None:
             ("Part 1 — Mid-Sem Recap & Foundations (Slides 3–5):", "Mid-Sem vs. End-Sem deliverables, Medical RAG overview, and clinical motivation."),
             ("Part 2 — Problem, Literature & Gaps (Slides 6–8):", "Problem statement, four capstone objectives, key medical RAG papers, and research gaps."),
             ("Part 3 — Dataset, Workflow & Indexing (Slides 9–11):", "18-textbook corpus (125,847 chunks), frozen 500-Q benchmark, PubMedQA, and BM25+FAISS."),
-            ("Part 4 — Math, Metrics & Results (Slides 12–15):", "Rendered equations, evaluation metrics, Phase D frozen results, and performance charts."),
-            ("Part 5 — UI, Analysis & Roadmap (Slides 16–18):", "Live Glassmorphism UI, best-model trade-offs, threshold calibration, and references."),
+            ("Part 4 — Math, Metrics & Results (Slides 12–16):", "Equations, evaluation metrics, frozen retrieval results, and RAGChecker claim-level results."),
+            ("Part 5 — UI, Analysis & Roadmap (Slides 17–19):", "Live agentic web UI, best-model trade-offs, future scope, and references."),
         ],
         font_size=16,
         space_after=16,
@@ -316,7 +316,7 @@ def build_deck(out_path: Path) -> None:
             ("18-Textbook Corpus (Phase C):", "Indexed 18 MBBS textbooks (125,847 chunks) into BM25 + FAISS stores."),
             ("Frozen Benchmark & Phase D:", "Evaluated 8 systems on 100 frozen test Qs + 360 dev fusion ablations."),
             ("CRAG & Agentic Controller:", "Added 3-way CRAG grading and bounded 4-call RetrievalController."),
-            ("Phase E Validation & UI:", "Ran PubMedQA eval (n=100), literature table, live UI, and repro package."),
+            ("Evaluation & UI (Phase E):", "RAGChecker claim-level evaluation, PubMedQA (n=100), live agentic UI."),
         ],
         font_size=14,
         space_after=12,
@@ -398,7 +398,7 @@ def build_deck(out_path: Path) -> None:
             ("1. Full-Corpus Indexing:", "Index all 18 core MBBS textbooks (125,847 chunks) into paired BM25 + FAISS vector stores."),
             ("2. Multi-Paradigm Retrieval:", "Benchmark Weighted RRF, 2-Level Hierarchical, Iterative, and Corrective CRAG on a 500-Q subjective set."),
             ("3. Bounded Agentic Safety:", "Enforce a 4-call RetrievalController budget with intent classification and CRAG abstention."),
-            ("4. External Validation & Live UI:", "Test generalization on PubMedQA (n=100), compare with literature, and ship a live-trace UI."),
+            ("4. Evaluation & Live UI:", "Score all systems with RAGChecker claim metrics, test PubMedQA (n=100), and ship a live-trace UI."),
         ],
         font_size=14.5,
         space_after=12,
@@ -494,7 +494,7 @@ def build_deck(out_path: Path) -> None:
         2.5,
         [
             ("18 Core Specialties:", "Covers Harrison, Robbins, Katzung, Gray, DSM-5, Schwartz, Nelson, Williams, Janeway, Alberts, and more."),
-            ("Strict Dev/Test Separation:", "All fusion weights (0.3:0.7) were tuned on the 400-Q dev set prior to one frozen 100-Q test run."),
+            ("Strict Dev/Test Separation:", "Fusion weights and thresholds were tuned on the 400-Q dev set before the frozen 100-Q test run."),
             ("Out-of-Scope Safety Controls:", "10 non-medical control questions test whether systems safely abstain instead of hallucinating."),
         ],
         font_size=14.5,
@@ -515,9 +515,9 @@ def build_deck(out_path: Path) -> None:
         5.0,
         [
             ("1. Intent Classification:", "RetrievalController classifies each query as out_of_scope, multi_hop, or factual."),
-            ("2. Dual-Space Encoding:", "Tokenizes query for BM25Okapi and embeds normalized vectors via nomic-embed-text / MiniLM."),
-            ("3. Bounded Retrieval (<= 4 Calls):", "Executes Weighted RRF, 2-Level Hierarchical, Iterative, or CRAG within a strict 4-call budget."),
-            ("4. CRAG Grading & Refinement:", "Grades chunks (CORRECT / AMBIGUOUS / INCORRECT) to synthesize, rewrite once, or abstain safely."),
+            ("2. Dual-Space Encoding:", "Tokenizes the query for BM25Okapi and embeds it as a normalized 768-d nomic-embed-text vector."),
+            ("3. Bounded Retrieval (<= 4 Calls):", "Routes factual questions to weighted RRF and multi-hop questions to iterative retrieval, within 4 calls."),
+            ("4. CRAG Grading & Refinement:", "Abstains if no textbook passage is close (similarity < 0.74, dev-calibrated); else answers or rewrites once."),
             ("5. Grounded Output & Audit:", "Returns SubjectiveResponse with textbook provenance, evidence_status, and JSON audit log."),
         ],
         font_size=15.5,
@@ -560,7 +560,7 @@ def build_deck(out_path: Path) -> None:
         5.0,
         [
             ("Single-Strategy Baselines:", "LLM-only control (llama3.2:latest), BM25 lexical search, and Dense FAISS semantic search."),
-            ("Weighted Hybrid RRF:", "Fuses BM25 (0.3) and Dense FAISS (0.7) via Reciprocal Rank Fusion (k=60)."),
+            ("Hybrid RRF:", "Equal-weight RRF baseline (k=60); the advanced systems use weighted RRF (BM25 0.3, dense 0.7)."),
             ("2-Level Textbook Hierarchical:", "Ranks parent textbooks from 100 hybrid candidates, then keeps top-k chunks from the top 2 books."),
             ("Iterative & Corrective CRAG:", "Iterative refines multi-round queries; CRAG grades evidence and runs max 1 rewrite or abstains."),
             ("Agentic RetrievalController:", "Deterministically routes factual, multi-hop, and out-of-scope queries under a 4-call budget."),
@@ -576,7 +576,7 @@ def build_deck(out_path: Path) -> None:
     add_header(s13, "Section 4 · Mathematical Formulations", "Models Architecture: Structure & Implementation")
 
     add_rect(s13, 0.55, 1.15, 12.23, 3.65, BG_IVORY, BORDER, rounded=True)
-    s13.shapes.add_picture(str(ASSETS / "eq_retrieval.png"), Inches(0.68), Inches(1.22), width=Inches(11.95))
+    s13.shapes.add_picture(str(ASSETS / "eq_retrieval.png"), Inches(2.45), Inches(1.22), height=Inches(3.5))
 
     add_rect(s13, 0.55, 4.92, 12.23, 1.92, SAGE_CARD, BORDER, rounded=True)
     add_bullets(
@@ -587,7 +587,7 @@ def build_deck(out_path: Path) -> None:
         1.7,
         [
             ("Why Weighted RRF (0.3:0.7):", "Beat Cross-Encoder reranking on 360-Q dev ablation (Hit@5 0.717 vs. 0.697 at 5,695.5 ms)."),
-            ("Bounded Controller (src/controller.py):", "Uses hybrid_threshold = 0.015 and call_budget = 4 to cap latency across all routes."),
+            ("Bounded Controller (src/controller.py):", "Uses call_budget = 4 and hybrid_threshold = 0.005 (weighted RRF scores) across all routes."),
             ("Uniform Contract (src/subjective.py):", "All 8 systems emit SubjectiveResponse with citations, evidence_status, and abstention_reason."),
         ],
         font_size=13,
@@ -601,7 +601,7 @@ def build_deck(out_path: Path) -> None:
     add_header(s14, "Section 4 · Quantitative Framework", "Model Evaluation Metrics")
 
     add_rect(s14, 0.55, 1.18, 12.23, 2.85, BG_IVORY, BORDER, rounded=True)
-    s14.shapes.add_picture(str(ASSETS / "eq_metrics.png"), Inches(0.68), Inches(1.25), width=Inches(11.95))
+    s14.shapes.add_picture(str(ASSETS / "eq_metrics.png"), Inches(2.05), Inches(1.25), height=Inches(2.7))
 
     add_rect(s14, 0.55, 4.18, 12.23, 2.65, WHITE, BORDER, rounded=True)
     add_bullets(
@@ -613,7 +613,7 @@ def build_deck(out_path: Path) -> None:
         [
             ("Retrieval Presence & Coverage:", "Hit@5 and Recall@5 evaluate whether gold source chunks appear in top-5 results across 90 labeled Qs."),
             ("Ranking Quality (MRR):", "Rewards placing the first relevant textbook passage at rank 1 rather than lower ranks."),
-            ("Safety & External Diagnostics:", "Tracks out-of-scope control refusal (10 controls), lexical faithfulness, latency, and PubMedQA Macro-F1."),
+            ("Claim-Level (RAGChecker, NeurIPS 2024):", "Atomic claims checked by an NLI model give precision, recall, F1, faithfulness, hallucination and self-knowledge."),
         ],
         font_size=14,
         space_after=10,
@@ -636,8 +636,8 @@ def build_deck(out_path: Path) -> None:
         11.7,
         1.65,
         [
-            ("Hybrid RRF Leads Retrieval:", "Hit@5 0.7556, Recall@5 0.7167, MRR 0.5993 (+10.0% Hit@5 over BM25; 4,974 ms latency)."),
-            ("Advanced Workflows:", "Corrective CRAG Hit@5 0.6889 (59% abstention); Hierarchical Faithfulness 0.7350 (4,887 ms); Controller 31% abstention."),
+            ("Hybrid RRF Leads Retrieval:", "Equal-weight RRF: Hit@5 0.7556, Recall@5 0.7167, MRR 0.5993 (+10.0 points Hit@5 over BM25)."),
+            ("Advanced Workflows:", "CRAG Hit@5 0.6889 with 14% abstention (was 40%); Hierarchical lexical faithfulness 0.943; Controller 15% abstention."),
             ("External & Literature:", "PubMedQA BM25 baseline: 37.0% acc, 0.9967 faithfulness; vs. MedRAG (71.6%), i-MedRAG (69.68%), Self-BioRAG (54.6%)."),
         ],
         font_size=13,
@@ -645,14 +645,56 @@ def build_deck(out_path: Path) -> None:
     )
     add_footer(s15, 15)
 
-    # SLIDE 16 — Interactive UI (Real Screenshot + 4 Crisp Bullets!)
+    # SLIDE 16 — RAGChecker claim-level evaluation
+    s16r = prs.slides.add_slide(blank)
+    set_bg(s16r)
+    add_header(s16r, "Section 4 · Claim-Level Evaluation", "RAGChecker Results vs. Published Systems")
+    add_table(
+        s16r,
+        0.55,
+        1.18,
+        12.23,
+        3.6,
+        ["System (90 answerable test Qs)", "Claim F1 ↑", "Faithfulness ↑", "Hallucination ↓", "Self-knowledge ↓", "Out-of-scope declined"],
+        [
+            ["LLM-only (no retrieval)", "17.8", "0.0", "80.9", "19.1", "0 / 10"],
+            ["BM25 RAG", "26.6", "59.2", "29.3", "11.5", "1 / 10"],
+            ["Hybrid RRF", "27.7", "62.9", "28.3", "8.8", "0 / 10"],
+            ["Iterative RAG (most accurate)", "28.5", "66.1", "24.4", "9.5", "0 / 10"],
+            ["Corrective RAG (best balance)", "27.2", "68.5", "23.6", "7.9", "7 / 10"],
+            ["Agentic Controller", "22.7", "61.8", "28.8", "9.4", "7 / 10"],
+            ["Iterative + fact-check (high-safety)", "17.6", "85.7", "9.8", "4.5", "5 / 10"],
+            ["Published: BM25 + Llama3-8B (BioASQ)", "38.5", "93.8", "5.7", "0.5", "–"],
+            ["Published: E5-Mistral + GPT-4 (BioASQ)", "46.7", "97.5", "2.2", "0.3", "–"],
+        ],
+        [4.03, 1.5, 1.6, 1.7, 1.7, 1.7],
+        font_size=11,
+    )
+    add_rect(s16r, 0.55, 4.95, 12.23, 1.9, SAGE_CARD, BORDER, rounded=True)
+    add_bullets(
+        s16r,
+        0.80,
+        5.07,
+        11.7,
+        1.7,
+        [
+            ("Grounding Works:", "Hallucination falls from 80.9% to 24–30% (9.8% with the fact-check); all 7 RAG pipelines beat LLM-only on F1 (Holm p ≤ 0.035)."),
+            ("Dev-Calibrated CRAG:", "F1 14.9 → 27.2 and out-of-scope declines 4 → 7 of 10, while wrongly declining only 8% of answerable questions."),
+            ("Published Rows Are Context, Not a Ranking:", "They use GPT-4 / Llama3-70B generators and checkers on BioASQ; MedX.ai runs a 3B model locally on a laptop."),
+        ],
+        font_size=12.5,
+        space_after=5,
+    )
+    add_footer(s16r, 16)
+
+    # SLIDE 17 — Interactive UI (Real Screenshot + 4 Crisp Bullets!)
     s16 = prs.slides.add_slide(blank)
     set_bg(s16)
-    add_header(s16, "Section 5 · Interactive Application", "Interactive UI — MedRAGent Glassmorphism Web App")
+    add_header(s16, "Section 5 · Interactive Application", "Interactive UI — Live Agentic Web App")
 
     # Left: Real UI Screenshot
     add_rect(s16, 0.55, 1.25, 7.35, 4.35, WHITE, BORDER, rounded=True)
-    s16.shapes.add_picture(str(ASSETS / "ui_screenshot.jpg"), Inches(0.65), Inches(1.35), width=Inches(7.15))
+    s16.shapes.add_picture(str(ASSETS / "ui_screenshot.jpg"), Inches(0.65), Inches(1.35), width=Inches(7.15))  # 2:1 screenshot of the live UI
 
     # Right: 4 Crisp 1-2 line Bullets
     add_rect(s16, 8.08, 1.25, 4.70, 5.55, SAGE_CARD, BORDER, rounded=True)
@@ -664,10 +706,10 @@ def build_deck(out_path: Path) -> None:
         4.30,
         4.75,
         [
-            ("FastAPI + SSE Streaming:", "Botanical frosted-glass 3-column workspace with 60fps animations."),
-            ("History & Full-Width Chat:", "Left conversation history with clean full-width grounded Q&A."),
-            ("Live Background Trace:", "'Show/Hide Background Process' streams logs, chunks & cosine scores."),
-            ("Zero-Friction Safety:", "Runs Agentic CRAG across all 18 textbooks with JSON audit export."),
+            ("Same Pipelines as Evaluated:", "FastAPI + SSE server runs src/systems.py, so the demo matches the reported results."),
+            ("Agentic Controller by Default:", "Selector also offers CRAG, Iterative, Hierarchical and Hybrid RRF."),
+            ("Live Background Trace:", "Streams the agent's intent, route, retrieval calls used and cited passages."),
+            ("High-Safety Switch:", "Fact-checks each sentence against the passages, removes unsupported ones and declines if none remain."),
         ],
         font_size=13.5,
         space_after=14,
@@ -681,20 +723,20 @@ def build_deck(out_path: Path) -> None:
         6.95,
         0.85,
         [
-            ("Live Demo URL:", "Served locally at http://127.0.0.1:8000/ via uvicorn ui.server:app with real-time textbook badges."),
+            ("Live Demo:", "uvicorn ui.server:app → http://127.0.0.1:8000/ (Ollama with llama3.2 and nomic-embed-text)."),
         ],
         font_size=13,
         space_after=4,
     )
-    add_footer(s16, 16)
+    add_footer(s16, 17)
 
-    # SLIDE 17 — Best-Performing Model Analysis (Trade-off Chart + 3 Crisp Bullets!)
+    # SLIDE 18 — Best-Performing Model Analysis (Trade-off Chart + 3 Crisp Bullets!)
     s17 = prs.slides.add_slide(blank)
     set_bg(s17)
     add_header(s17, "Section 5 · Deep-Dive Diagnostics", "Best-Performing Model Analysis")
 
     add_rect(s17, 0.55, 1.15, 12.23, 3.45, WHITE, BORDER, rounded=True)
-    s17.shapes.add_picture(str(ASSETS / "chart_tradeoff.png"), Inches(0.68), Inches(1.22), width=Inches(11.95))
+    s17.shapes.add_picture(str(ASSETS / "chart_tradeoff.png"), Inches(0.79), Inches(1.20), width=Inches(11.75))
 
     add_rect(s17, 0.55, 4.75, 12.23, 2.10, SAGE_CARD, BORDER, rounded=True)
     add_bullets(
@@ -704,16 +746,16 @@ def build_deck(out_path: Path) -> None:
         11.7,
         1.88,
         [
-            ("Best Retrieval — Hybrid RRF (0.3:0.7):", "Leads Hit@5 (0.7556) and MRR (0.5993) by combining exact BM25 terms with dense FAISS semantics."),
-            ("Best Grounding & Speed — 2-Level Hierarchical:", "Highest lexical faithfulness (0.7350) and lowest advanced latency (4.89 s) via top-2 book filtering."),
-            ("Safest Routing — CRAG & Agentic Controller:", "CRAG catches 60% of controls (needs threshold tuning from 59% abstention); Controller balances to 31%."),
+            ("Most Accurate — Iterative RAG:", "Highest claim F1 (28.5) and recall (47.2); best retrieval is equal-weight Hybrid RRF (Hit@5 0.7556)."),
+            ("Best Balance — Corrective RAG:", "F1 27.2 with the highest faithfulness (68.5%) and lowest hallucination (23.6%); declines 7 of 10 out-of-scope Qs."),
+            ("Safest — High-Safety Mode:", "Fact-check cuts hallucination to 9.8% (faithfulness 85.7%) at the cost of F1 (17.6); offered as a UI switch."),
         ],
         font_size=13.5,
         space_after=8,
     )
-    add_footer(s17, 17)
+    add_footer(s17, 18)
 
-    # SLIDE 18 — Future Scope & References
+    # SLIDE 19 — Future Scope & References
     s18 = prs.slides.add_slide(blank)
     set_bg(s18)
     add_header(s18, "Section 5 · Roadmap & Citations", "Future Scope, Reproducibility & References")
@@ -726,9 +768,9 @@ def build_deck(out_path: Path) -> None:
         11.7,
         2.0,
         [
-            ("Threshold Calibration:", "Tune CRAG cutoffs (0.35 / 0.70) to reduce false abstentions while preserving out-of-scope refusal."),
-            ("Full Ollama External Runs:", "Execute --mode frozen on PubMedQA and MEDIQA-AnS, plus clinician-in-the-loop grading."),
-            ("Frozen Reproducibility (phase_e/):", "Pinned requirements.txt, 12/12 passing pytest tests, and exact CLI commands pushed to main."),
+            ("Smarter Abstention:", "Replace the single 0.74 similarity gate with a learned classifier; 3 of 10 out-of-scope questions are still answered."),
+            ("Stronger Evaluation:", "Score the 400-Q dev split, use a larger claim checker, and add clinician review and full PubMedQA runs."),
+            ("Reproducibility:", "Pinned requirements.txt, 75 passing pytest tests, frozen v3 outputs, dev calibration data and exact commands."),
         ],
         font_size=13.5,
         space_after=8,
@@ -748,17 +790,18 @@ def build_deck(out_path: Path) -> None:
             ("[3]", "G. Xiong et al., 'Improving RAG in Medicine with Iterative Follow-up Questions (i-MedRAG),' arXiv, 2024."),
             ("[4]", "M. Jeong et al., 'Improving Medical Reasoning through Retrieval and Self-Reflection (Self-BioRAG),' Bioinformatics, 2024."),
             ("[5]", "S.-Q. Yan et al., 'Corrective Retrieval Augmented Generation (CRAG),' arXiv, 2024; P. Sarthi et al., 'RAPTOR,' ICLR, 2024."),
+            ("[6]", "D. Ru et al., 'RAGChecker: A Fine-grained Framework for Diagnosing Retrieval-Augmented Generation,' NeurIPS, 2024."),
         ],
-        font_size=12,
-        space_after=5,
+        font_size=11.5,
+        space_after=3,
     )
-    add_footer(s18, 18)
+    add_footer(s18, 19)
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
     prs.save(str(out_path))
 
 
 if __name__ == "__main__":
-    target = Path(__file__).resolve().parent / "MedRAGent_EndSem_Defense_Group52.pptx"
+    target = Path(__file__).resolve().parents[1] / "MedRAGent_EndSem_Defense_Group52.pptx"
     build_deck(target)
     print(f"Saved: {target}")

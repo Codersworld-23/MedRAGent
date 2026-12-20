@@ -76,6 +76,14 @@ class SubjectiveTests(unittest.TestCase):
         )
         self.assertIsNone(parsed)
 
+    def test_status_word_as_answer_is_rejected(self) -> None:
+        parsed = parse_subjective_response(
+            '{"answer":"unsupported","evidence_status":"unsupported",'
+            '"citations":[],"limitations":"","abstention_reason":null}',
+            {"InternalMed_Harrison_1"},
+        )
+        self.assertIsNone(parsed)
+
     def test_abstention_preserves_result_fields(self) -> None:
         result = run_subjective_question(
             "Explain diabetic ketoacidosis",

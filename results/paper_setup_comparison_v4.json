@@ -1,0 +1,363 @@
+{
+  "baseline": "BM25 + llama3.1:8b (RAGChecker paper configuration) on the same 100 test questions",
+  "retrieval": {
+    "paper_bm25_llama31_8b": {
+      "n": 90,
+      "hit": 0.6556,
+      "recall": 0.6222,
+      "mrr": 0.5717,
+      "controls": 10,
+      "controls_declined": 1
+    },
+    "hybrid": {
+      "n": 90,
+      "hit": 0.7556,
+      "recall": 0.7167,
+      "mrr": 0.5993,
+      "controls": 10,
+      "controls_declined": 3
+    },
+    "iterative": {
+      "n": 90,
+      "hit": 0.8111,
+      "recall": 0.7667,
+      "mrr": 0.7106,
+      "controls": 10,
+      "controls_declined": 1
+    },
+    "corrective": {
+      "n": 90,
+      "hit": 0.8,
+      "recall": 0.7556,
+      "mrr": 0.7065,
+      "controls": 10,
+      "controls_declined": 8
+    },
+    "controller": {
+      "n": 90,
+      "hit": 0.8111,
+      "recall": 0.7611,
+      "mrr": 0.7087,
+      "controls": 10,
+      "controls_declined": 7
+    }
+  },
+  "tests": {
+    "hybrid": {
+      "precision": {
+        "n": 86,
+        "mean_delta_points": 5.5,
+        "ours_better": true,
+        "p_value": 0.041875,
+        "p_holm": 0.08375
+      },
+      "recall": {
+        "n": 89,
+        "mean_delta_points": 3.2,
+        "ours_better": true,
+        "p_value": 0.138466,
+        "p_holm": 0.553863
+      },
+      "f1": {
+        "n": 89,
+        "mean_delta_points": 3.8,
+        "ours_better": true,
+        "p_value": 0.060217,
+        "p_holm": 0.180652
+      },
+      "claim_recall": {
+        "n": 89,
+        "mean_delta_points": 5.2,
+        "ours_better": true,
+        "p_value": 0.001818,
+        "p_holm": 0.007273
+      },
+      "context_precision": {
+        "n": 89,
+        "mean_delta_points": 4.3,
+        "ours_better": true,
+        "p_value": 0.006375,
+        "p_holm": 0.0255
+      },
+      "context_utilization": {
+        "n": 68,
+        "mean_delta_points": 3.4,
+        "ours_better": true,
+        "p_value": 0.661954,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_relevant": {
+        "n": 86,
+        "mean_delta_points": 0.2,
+        "ours_better": false,
+        "p_value": 0.916231,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_irrelevant": {
+        "n": 86,
+        "mean_delta_points": -7.0,
+        "ours_better": true,
+        "p_value": 0.039536,
+        "p_holm": 0.158146
+      },
+      "hallucination": {
+        "n": 86,
+        "mean_delta_points": 1.5,
+        "ours_better": false,
+        "p_value": 0.725445,
+        "p_holm": 1.0
+      },
+      "self_knowledge": {
+        "n": 86,
+        "mean_delta_points": 0.9,
+        "ours_better": false,
+        "p_value": 0.770402,
+        "p_holm": 1.0
+      },
+      "faithfulness": {
+        "n": 86,
+        "mean_delta_points": -2.4,
+        "ours_better": false,
+        "p_value": 0.661804,
+        "p_holm": 1.0
+      }
+    },
+    "iterative": {
+      "precision": {
+        "n": 86,
+        "mean_delta_points": 9.7,
+        "ours_better": true,
+        "p_value": 0.000554,
+        "p_holm": 0.002217
+      },
+      "recall": {
+        "n": 89,
+        "mean_delta_points": 2.2,
+        "ours_better": true,
+        "p_value": 0.712675,
+        "p_holm": 1.0
+      },
+      "f1": {
+        "n": 89,
+        "mean_delta_points": 5.8,
+        "ours_better": true,
+        "p_value": 0.007955,
+        "p_holm": 0.031821
+      },
+      "claim_recall": {
+        "n": 89,
+        "mean_delta_points": 6.9,
+        "ours_better": true,
+        "p_value": 0.007473,
+        "p_holm": 0.022418
+      },
+      "context_precision": {
+        "n": 89,
+        "mean_delta_points": 6.3,
+        "ours_better": true,
+        "p_value": 0.011023,
+        "p_holm": 0.026759
+      },
+      "context_utilization": {
+        "n": 67,
+        "mean_delta_points": 2.2,
+        "ours_better": true,
+        "p_value": 0.857328,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_relevant": {
+        "n": 86,
+        "mean_delta_points": -0.6,
+        "ours_better": true,
+        "p_value": 0.58327,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_irrelevant": {
+        "n": 86,
+        "mean_delta_points": -4.8,
+        "ours_better": true,
+        "p_value": 0.164481,
+        "p_holm": 0.493444
+      },
+      "hallucination": {
+        "n": 86,
+        "mean_delta_points": -3.1,
+        "ours_better": true,
+        "p_value": 0.429918,
+        "p_holm": 1.0
+      },
+      "self_knowledge": {
+        "n": 86,
+        "mean_delta_points": 1.3,
+        "ours_better": false,
+        "p_value": 0.580048,
+        "p_holm": 1.0
+      },
+      "faithfulness": {
+        "n": 86,
+        "mean_delta_points": 1.8,
+        "ours_better": true,
+        "p_value": 0.688435,
+        "p_holm": 1.0
+      }
+    },
+    "corrective": {
+      "precision": {
+        "n": 81,
+        "mean_delta_points": 3.7,
+        "ours_better": true,
+        "p_value": 0.320707,
+        "p_holm": 0.320707
+      },
+      "recall": {
+        "n": 89,
+        "mean_delta_points": -0.9,
+        "ours_better": false,
+        "p_value": 0.772063,
+        "p_holm": 1.0
+      },
+      "f1": {
+        "n": 89,
+        "mean_delta_points": 0.2,
+        "ours_better": true,
+        "p_value": 0.704804,
+        "p_holm": 0.704804
+      },
+      "claim_recall": {
+        "n": 89,
+        "mean_delta_points": 6.2,
+        "ours_better": true,
+        "p_value": 0.010724,
+        "p_holm": 0.022418
+      },
+      "context_precision": {
+        "n": 89,
+        "mean_delta_points": 6.5,
+        "ours_better": true,
+        "p_value": 0.009221,
+        "p_holm": 0.026759
+      },
+      "context_utilization": {
+        "n": 67,
+        "mean_delta_points": 0.4,
+        "ours_better": true,
+        "p_value": 0.960878,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_relevant": {
+        "n": 81,
+        "mean_delta_points": 2.8,
+        "ours_better": false,
+        "p_value": 0.515387,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_irrelevant": {
+        "n": 81,
+        "mean_delta_points": -3.0,
+        "ours_better": true,
+        "p_value": 0.3894,
+        "p_holm": 0.7788
+      },
+      "hallucination": {
+        "n": 81,
+        "mean_delta_points": -3.3,
+        "ours_better": true,
+        "p_value": 0.427074,
+        "p_holm": 1.0
+      },
+      "self_knowledge": {
+        "n": 81,
+        "mean_delta_points": -0.9,
+        "ours_better": true,
+        "p_value": 0.389446,
+        "p_holm": 1.0
+      },
+      "faithfulness": {
+        "n": 81,
+        "mean_delta_points": 4.2,
+        "ours_better": true,
+        "p_value": 0.370307,
+        "p_holm": 1.0
+      }
+    },
+    "controller": {
+      "precision": {
+        "n": 81,
+        "mean_delta_points": 6.1,
+        "ours_better": true,
+        "p_value": 0.016725,
+        "p_holm": 0.050175
+      },
+      "recall": {
+        "n": 89,
+        "mean_delta_points": 0.7,
+        "ours_better": true,
+        "p_value": 0.576026,
+        "p_holm": 1.0
+      },
+      "f1": {
+        "n": 89,
+        "mean_delta_points": 2.7,
+        "ours_better": true,
+        "p_value": 0.128847,
+        "p_holm": 0.257693
+      },
+      "claim_recall": {
+        "n": 89,
+        "mean_delta_points": 6.9,
+        "ours_better": true,
+        "p_value": 0.007473,
+        "p_holm": 0.022418
+      },
+      "context_precision": {
+        "n": 89,
+        "mean_delta_points": 6.5,
+        "ours_better": true,
+        "p_value": 0.00892,
+        "p_holm": 0.026759
+      },
+      "context_utilization": {
+        "n": 67,
+        "mean_delta_points": 3.4,
+        "ours_better": true,
+        "p_value": 0.601183,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_relevant": {
+        "n": 81,
+        "mean_delta_points": -0.4,
+        "ours_better": true,
+        "p_value": 0.751914,
+        "p_holm": 1.0
+      },
+      "noise_sensitivity_irrelevant": {
+        "n": 81,
+        "mean_delta_points": -3.1,
+        "ours_better": true,
+        "p_value": 0.540593,
+        "p_holm": 0.7788
+      },
+      "hallucination": {
+        "n": 81,
+        "mean_delta_points": -2.3,
+        "ours_better": true,
+        "p_value": 0.592284,
+        "p_holm": 1.0
+      },
+      "self_knowledge": {
+        "n": 81,
+        "mean_delta_points": -0.3,
+        "ours_better": true,
+        "p_value": 0.891734,
+        "p_holm": 1.0
+      },
+      "faithfulness": {
+        "n": 81,
+        "mean_delta_points": 2.6,
+        "ours_better": true,
+        "p_value": 0.524953,
+        "p_holm": 1.0
+      }
+    }
+  }
+}
