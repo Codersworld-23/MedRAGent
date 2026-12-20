@@ -41,7 +41,13 @@ The complete tables, confidence intervals, paired statistical tests, metric defi
 
 ### Textbook-hierarchical RAG
 
-Yes, hierarchical retrieval was implemented and evaluated. The textbook-hierarchical system groups retrieved passages by their parent textbook and selects passages from the leading books. In the earlier v3 RAGChecker evaluation, it scored **24.6 claim F1**, **61.7 faithfulness**, and **29.8 hallucination** on the 90 answerable test questions. Its retrieval evaluation reported Hit@5 **0.644**, Recall@5 **0.611**, and MRR **0.539** on the same frozen test split. These results use the earlier generator/configuration, so hierarchical RAG is not included in the v4 table above. See the [v3 RAGChecker report](results/RAGCHECKER_RESULTS.md) for its claim-level metrics.
+Hierarchical retrieval was implemented and evaluated. It groups retrieved passages by their parent textbook and selects passages from the leading books. The historical results below are from separate Phase D retrieval and v3 RAGChecker runs on the same frozen test split; they use an earlier configuration and are not part of the v4 comparison above.
+
+| System | Hit@5 | Recall@5 | MRR | Claim F1 | Faithfulness | Hallucination | Controls declined |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Textbook-hierarchical RAG (Phase D retrieval / v3 RAGChecker) | 0.644 | 0.611 | 0.539 | 24.6% | 61.7% | 29.8% | 0/10 |
+
+Hit@5, Recall@5, and MRR are from the Phase D retrieval evaluation; claim-level metrics and control declines are from v3. See the [v3 RAGChecker report](results/RAGCHECKER_RESULTS.md) for metric details.
 
 ## Architecture
 
