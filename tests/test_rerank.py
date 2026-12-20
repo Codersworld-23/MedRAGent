@@ -1,5 +1,7 @@
 """Re-ranking keeps the RRF score (used by abstention thresholds) and only changes the order."""
 
+from unittest.mock import patch
+
 from src.bm25 import RetrievedChunk
 from src.iterative import IterativeResult
 from src.systems import AdvancedSystems, RerankedIterative
@@ -46,3 +48,32 @@ def test_reranked_iterative_reranks_final_pool_once():
     result = RerankedIterative(base, _systems().rerank).retrieve("q", top_k=5)
     assert base.top_k == 20
     assert len(result.final_chunks) == 5 and result.final_chunks[0].chunk_id == "7"
+
+
+def test_hierarchical_reranks_within_the_two_selected_textbooks():
+    obj = object.__new__(AdvancedSystems)
+    obj.reranker = FakeCrossEncoder()
+    obj.reranker_model = "test-reranker"
+    obj.generator = object()
+    obj.generator_model = "test-model"
+    obj.top_k = 2
+    pool = [
+        RetrievedChunk("a1", "a1", "noise", 1, 0.02, "", "book-a", "hybrid"),
+        RetrievedChunk("b1", "b1", "noise", 2, 0.02, "", "book-b", "hybrid"),
+        RetrievedChunk("b2", "b2", "gold", 3, 0.02, "", "book-b", "hybrid"),
+        RetrievedChunk("a2", "a2", "noise", 4, 0.02, "", "book-a", "hybrid"),
+        RetrievedChunk("c1", "c1", "gold", 5, 0.02, "", "book-c", "hybrid"),
+    ]
+    obj.pool_search = lambda question, top_k: pool[:top_k]
+    obj.rerank = lambda question, candidates, top_k: [
+        c for c in sorted(candidates, key=lambda chunk: chunk.text != "gold")[:top_k]
+    ]
+    expected_ids = {chunk.chunk_id for chunk in pool[:4]}
+
+    with patch("src.systems.run_subjective_question") as generate:
+        generate.return_value = object()
+        result = obj.run("hierarchical", "question")
+
+    assert {chunk.chunk_id for chunk in result.retrieved} == {"b2", "a1"}
+    assert {chunk.chunk_id for chunk in result.retrieved} <= expected_ids
+    assert all(chunk.textbook_name in {"book-a", "book-b"} for chunk in result.retrieved)

@@ -43,6 +43,12 @@ Paired F1 test, f1 vs bm25 (Wilcoxon, Holm-corrected):
 | System | n | Mean ΔF1 (points) | p (Holm) |
 |---|---:|---:|---:|
 
+## Split: test_hierarchical_reranked (90 answerable questions)
+
+| System | Prec.↑ | Rec.↑ | F1↑ | CR↑ | CP↑ | CU↑ | NS(I)↓ | NS(II)↓ | Hallu.↓ | SK↓ | Faith.↑ | #Claim | F1 95% CI | Abstain (answerable) % | Correct abstain (controls) % |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Textbook-hierarchical RAG | 33.0 | 47.7 | 30.2 | 47.6 | 39.1 | 67.1 | 24.9 | 18.6 | 26.2 | 10.0 | 63.8 | 6.2 | 24.3–35.7 | 1.1 | 30.0 |
+
 ## Published RAGChecker numbers (context only, different corpus and checker)
 
 | Table | System | Prec.↑ | Rec.↑ | F1↑ | CR↑ | CP↑ | CU↑ | NS(I)↓ | NS(II)↓ | Hallu.↓ | SK↓ | Faith.↑ |

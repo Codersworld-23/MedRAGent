@@ -237,15 +237,20 @@ def main() -> int:
         "top_k": args.top_k,
         "systems": summaries,
         "methodology": {
-            "hybrid_fusion": "RRF with BM25 weight 0.3, dense weight 0.7, k=60",
+            "hybrid_fusion": (
+                "Equal-weight RRF over the top-20 candidate pool when a reranker is configured; "
+                "otherwise RRF with BM25 weight 0.3, dense weight 0.7, k=60."
+            ),
             "controller_budget": (
                 "Four retrieval operations maximum per question; evidence grading and "
                 "final answer generation requests are separate model calls."
             ),
             "hierarchical": (
-                "Two-level textbook hierarchy: retrieve 100 hybrid candidates, "
-                "rank textbook parents by reciprocal candidate rank, then retain "
-                "top-k chunks from the two leading textbooks. This is distinct "
+                "With reranker: retrieve the equal-weight top-20 RRF candidate pool, "
+                "rank textbook parents by reciprocal candidate rank, cross-encoder-rerank "
+                "candidates within the two leading textbooks, and retain top-k. "
+                "Without reranker: retrieve 100 weighted-RRF candidates, rank textbook "
+                "parents, and retain top-k from the two leading textbooks. This is distinct "
                 "from the legacy single-textbook RAPTOR prototype."
             ),
             "faithfulness": (

@@ -242,6 +242,35 @@
       "paired_tests": {
         "f1_vs_bm25": {}
       }
+    },
+    "test_hierarchical_reranked": {
+      "systems": {
+        "hierarchical": {
+          "answerable_questions": 90,
+          "precision": 33.0,
+          "recall": 47.7,
+          "f1": 30.2,
+          "claim_recall": 47.6,
+          "context_precision": 39.1,
+          "context_utilization": 67.1,
+          "noise_sensitivity_relevant": 24.9,
+          "noise_sensitivity_irrelevant": 18.6,
+          "hallucination": 26.2,
+          "self_knowledge": 10.0,
+          "faithfulness": 63.8,
+          "n_claims": 6.2,
+          "f1_ci95": [
+            24.3,
+            35.7
+          ],
+          "answered_only_f1": 30.5,
+          "abstention_rate_answerable": 1.1,
+          "out_of_corpus_controls": 10,
+          "correct_abstention_on_controls": 30.0,
+          "mean_latency_ms": 17132.7
+        }
+      },
+      "paired_tests": {}
     }
   },
   "published_ragchecker": {

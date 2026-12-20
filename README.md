@@ -37,7 +37,7 @@ The latest claim-level evaluation uses the **frozen subjective test set**: 100 q
 
 Iterative RAG had the highest claim F1 among the evaluated local systems. The RAGChecker paper's published scores use different data and checker configurations; they are not directly comparable. The optional fact-check mode reduces hallucination further but also reduces recall.
 
-The complete tables, confidence intervals, paired statistical tests, metric definitions, and evaluation caveats are in [the v4 results report](results/RAGCHECKER_RESULTS_v4.md). Earlier runs and the original BM25, dense, and textbook-hierarchical comparisons are retained in the versioned results folders; they use different configurations and should not be pooled with v4.
+The complete tables, confidence intervals, paired statistical tests, metric definitions, and evaluation caveats are in [the v4 results report](results/RAGCHECKER_RESULTS_v4.md). Historical BM25, dense, and textbook-hierarchical runs are retained in the versioned results folders and are not pooled with v4. A matched v4-configuration textbook-hierarchical rerun is included as a separately labeled add-on split, not as part of the original v4 comparison.
 
 ### Textbook-hierarchical RAG
 
@@ -46,8 +46,9 @@ Hierarchical retrieval was implemented and evaluated. It groups retrieved passag
 | System | Hit@5 | Recall@5 | MRR | Claim F1 | Faithfulness | Hallucination | Controls declined |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | Textbook-hierarchical RAG (Phase D retrieval / v3 RAGChecker) | 0.644 | 0.611 | 0.539 | 24.6% | 61.7% | 29.8% | 0/10 |
+| Textbook-hierarchical + BGE reranker (matched v4 add-on) | 0.744 | 0.706 | 0.669 | 30.2% | 63.8% | 26.2% | 3/10 |
 
-Hit@5, Recall@5, and MRR are from the Phase D retrieval evaluation; claim-level metrics and control declines are from v3. See the [v3 RAGChecker report](results/RAGCHECKER_RESULTS.md) for metric details.
+The historical row combines Phase D retrieval metrics with v3 claim-level metrics and uses an earlier configuration. The matched add-on uses the v4 generator, dense index, BGE reranker, and top-k, with equal-weight RRF over 20 candidates, textbook-parent selection, then reranking within the two selected books. It was run on the same frozen 100 questions (90 answerable); one generation-schema failure was retried and preserved in the run folder, leaving 100 rows and zero final errors. The add-on is reported separately in the [v4 RAGChecker report](results/RAGCHECKER_RESULTS_v4.md); it is not included in the original v4 paired statistical comparison. See the [v3 RAGChecker report](results/RAGCHECKER_RESULTS.md) for historical metric details.
 
 ## Architecture
 

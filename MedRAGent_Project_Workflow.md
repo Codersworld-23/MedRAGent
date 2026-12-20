@@ -113,6 +113,7 @@
 ### Final evaluation (v4): RAGChecker with reranking ✅ DONE
 - The final claim-level comparison used the frozen test set: 100 questions (90 answerable from the textbooks and 10 out-of-corpus controls). The main v4 run used `qwen2.5:7b` with `BAAI/bge-reranker-base`; BM25 with `llama3.1:8b` reproduces the RAGChecker paper's setup on the same questions.
 - Outputs and per-question scores are in `experiments/results/v4/`; aggregate tables and paired statistics are in `results/RAGCHECKER_RESULTS_v4.md` and `results/ragchecker_v4_summary.json`.
+- A separate matched-config textbook-hierarchical add-on uses the same frozen test questions, `qwen2.5:7b`, `BAAI/bge-reranker-base`, and `top_k=5`. It is stored in `experiments/results/v4/test_hierarchical_reranked/` and appears as its own split in the v4 report; it is not included in the original v4 paired statistical comparison.
 - Claims are extracted locally with `llama3.2` and checked by a DeBERTa-v3 NLI model. The same checker is used for project systems and the BM25 paper-setup reproduction. Published-paper rows, where included for context, use a different dataset/checker and are not directly comparable.
 - Claim F1 / faithfulness / hallucination (percent; RAGChecker metrics):
 
@@ -129,7 +130,7 @@
 - Iterative RAG achieved the highest claim F1 among the final local systems. All four retrieval systems in the v4 primary comparison significantly beat LLM-only on F1 (Holm-corrected p ≤ 0.011).
 - Corrective RAG and the controller declined 8/10 and 7/10 out-of-corpus controls, respectively; each abstained on 6.7% of answerable questions. The optional fact-check substantially reduces hallucination but also lowers recall.
 - The reranker increased dev Hit@5 from `0.717` to `0.792`; the final advanced systems reached test Hit@5 up to `0.811`. Calibration used the 400-question dev split; it was not pooled into the frozen-test results.
-- BM25, dense, and textbook-hierarchical results from v3 use an earlier generator/configuration and are not mixed into the v4 table. See `results/RAGCHECKER_RESULTS.md` for the v3 historical report.
+- Historical BM25, dense, and textbook-hierarchical results from v3 use an earlier generator/configuration and are not mixed into the original v4 comparison. A matched hierarchical v4-config add-on is reported separately in `results/RAGCHECKER_RESULTS_v4.md`. See `results/RAGCHECKER_RESULTS.md` for the v3 historical report.
 - Limitation: this is a small research evaluation, not clinical validation; lexical faithfulness is a diagnostic rather than clinician review.
 
 ---

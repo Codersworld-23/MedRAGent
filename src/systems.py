@@ -222,12 +222,23 @@ class AdvancedSystems:
                 response, _chunks_from_results(response.retrieval_results, "corrective"), corrective_audit.as_dict()
             )
         if system == "hierarchical":
-            candidates = self.hybrid_search(question, top_k=100)
+            candidates = (
+                self.pool_search(question, top_k=RERANK_POOL)
+                if self.reranker is not None
+                else self.hybrid_search(question, top_k=100)
+            )
             textbook_scores: Counter[str] = Counter()
             for rank, candidate in enumerate(candidates, start=1):
                 textbook_scores[candidate.textbook_name] += 1 / rank
             selected_textbooks = {name for name, _ in textbook_scores.most_common(2)}
-            retrieved = [c for c in candidates if c.textbook_name in selected_textbooks][: self.top_k]
+            selected_candidates = [
+                c for c in candidates if c.textbook_name in selected_textbooks
+            ]
+            retrieved = (
+                self.rerank(question, selected_candidates, self.top_k)
+                if self.reranker is not None
+                else selected_candidates[: self.top_k]
+            )
             response = run_subjective_question(
                 question, method="hybrid", retrieved=retrieved,
                 client=self.generator, model=self.generator_model, hybrid_threshold=0.005,
@@ -236,6 +247,7 @@ class AdvancedSystems:
                 "hierarchy": "textbook parent nodes over 18 source textbooks",
                 "selected_textbooks": sorted(selected_textbooks),
                 "candidate_pool": len(candidates),
+                "reranker": self.reranker_model,
             })
         if system == "controller":
             result = self.controller.answer(
