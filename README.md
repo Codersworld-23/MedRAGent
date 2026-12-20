@@ -26,18 +26,22 @@ The web app is served locally. The screenshot below is a project capture; follow
 
 The latest claim-level evaluation uses the **frozen subjective test set**: 100 questions (90 answerable from the textbooks and 10 out-of-corpus controls). Claim metrics are percentages; Hit@5 is a proportion and control declines are shown as counts. All rows use the project's local claim extractor and NLI checker; the separately labeled BM25 paper-setup row uses a different answer-generation model.
 
-| System | Hit@5 | Claim F1 | Faithfulness | Hallucination | Controls declined |
-|---|---:|---:|---:|---:|---:|
-| LLM-only (`qwen2.5:7b`) | N/A | 17.8 | 0.0 | 82.3 | 0/10 |
-| Hybrid RRF | 0.756 | 29.4 | 61.5 | 29.3 | 3/10 |
-| **Iterative RAG + reranker** | **0.811** | **31.4** | 65.6 | 24.9 | 1/10 |
-| Corrective RAG + reranker | 0.800 | 25.9 | **69.1** | **23.4** | **8/10** |
-| Agentic controller + reranker | **0.811** | 28.3 | 67.3 | 24.7 | 7/10 |
-| BM25 + Llama 3.1 8B (paper setup, reproduced) | 0.656 | 25.6 | 63.6 | 27.9 | 1/10 |
+| System                                        |           Hit@5 |       Claim F1 |   Faithfulness |  Hallucination | Controls declined |
+| --------------------------------------------- | --------------: | -------------: | -------------: | -------------: | ----------------: |
+| LLM-only (`qwen2.5:7b`)                     |             N/A |           17.8 |            0.0 |           82.3 |              0/10 |
+| Hybrid RRF                                    |           0.756 |           29.4 |           61.5 |           29.3 |              3/10 |
+| **Iterative RAG + reranker**            | **0.811** | **31.4** |           65.6 |           24.9 |              1/10 |
+| Corrective RAG + reranker                     |           0.800 |           25.9 | **69.1** | **23.4** |    **8/10** |
+| Agentic controller + reranker                 | **0.811** |           28.3 |           67.3 |           24.7 |              7/10 |
+| BM25 + Llama 3.1 8B (paper setup, reproduced) |           0.656 |           25.6 |           63.6 |           27.9 |              1/10 |
 
 Iterative RAG had the highest claim F1 among the evaluated local systems. The RAGChecker paper's published scores use different data and checker configurations; they are not directly comparable. The optional fact-check mode reduces hallucination further but also reduces recall.
 
 The complete tables, confidence intervals, paired statistical tests, metric definitions, and evaluation caveats are in [the v4 results report](results/RAGCHECKER_RESULTS_v4.md). Earlier runs and the original BM25, dense, and textbook-hierarchical comparisons are retained in the versioned results folders; they use different configurations and should not be pooled with v4.
+
+### Textbook-hierarchical RAG
+
+Yes, hierarchical retrieval was implemented and evaluated. The textbook-hierarchical system groups retrieved passages by their parent textbook and selects passages from the leading books. In the earlier v3 RAGChecker evaluation, it scored **24.6 claim F1**, **61.7 faithfulness**, and **29.8 hallucination** on the 90 answerable test questions. Its retrieval evaluation reported Hit@5 **0.644**, Recall@5 **0.611**, and MRR **0.539** on the same frozen test split. These results use the earlier generator/configuration, so hierarchical RAG is not included in the v4 table above. See the [v3 RAGChecker report](results/RAGCHECKER_RESULTS.md) for its claim-level metrics.
 
 ## Architecture
 
@@ -187,18 +191,18 @@ The latest generated aggregate results are in `results/RAGCHECKER_RESULTS_v4.md`
 
 ## Repository map
 
-| Path | Purpose |
-|---|---|
-| `src/` | Retrieval, generation, evidence handling, and system/controller implementations |
-| `ui/` | FastAPI web app and static frontend |
-| `scripts/` | Benchmark, index, evaluation, and verification commands |
-| `evaluations/` | Retrieval metrics, statistical tests, and RAGChecker scorer |
-| `datasets/subjective/` | Subjective benchmark and frozen splits |
-| `experiments/results/` | Versioned per-question evaluation outputs |
-| `experiments/analysis/` | Development-set calibration and ablation outputs |
-| `results/` | Final aggregate reports and paired comparisons |
-| `phase_e/` | External evaluation, presentation assets, and literature comparison |
-| `tests/` | Unit and evaluation-metric tests |
+| Path                      | Purpose                                                                         |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `src/`                  | Retrieval, generation, evidence handling, and system/controller implementations |
+| `ui/`                   | FastAPI web app and static frontend                                             |
+| `scripts/`              | Benchmark, index, evaluation, and verification commands                         |
+| `evaluations/`          | Retrieval metrics, statistical tests, and RAGChecker scorer                     |
+| `datasets/subjective/`  | Subjective benchmark and frozen splits                                          |
+| `experiments/results/`  | Versioned per-question evaluation outputs                                       |
+| `experiments/analysis/` | Development-set calibration and ablation outputs                                |
+| `results/`              | Final aggregate reports and paired comparisons                                  |
+| `phase_e/`              | External evaluation, presentation assets, and literature comparison             |
+| `tests/`                | Unit and evaluation-metric tests                                                |
 
 ## Limitations
 
@@ -211,12 +215,13 @@ The latest generated aggregate results are in `results/RAGCHECKER_RESULTS_v4.md`
 
 ## Team
 
-Major project, B.Tech CSE, Punjab Engineering College (Deemed to be University), Group 52:
+Major project, B.Tech CSE - DS, Punjab Engineering College (Deemed to be University) :
 
 - Princy Garg
 - Ishita Garg
 - Kiranjot Kaur
-- Rohan Rathour
+
+
 
 Supervisor: Dr. Padmavati.
 
