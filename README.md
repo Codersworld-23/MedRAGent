@@ -211,12 +211,11 @@ The latest generated aggregate results are in `results/RAGCHECKER_RESULTS_v4.md`
 
 ## Team
 
-Major project, B.Tech CSE, Punjab Engineering College (Deemed to be University), Group 52:
+Major project, B.Tech CSE - DS, Punjab Engineering College (Deemed to be University) :
 
 - Princy Garg
 - Ishita Garg
 - Kiranjot Kaur
-- Rohan Rathour
 
 Supervisor: Dr. Padmavati.
 
